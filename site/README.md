@@ -107,9 +107,10 @@ Privacy and Contact pages an `AboutPage`, `WebPage` and `ContactPage`.
 
 Interactive parts are small scripts in `src/scripts/`. Every page reads
 correctly without them; controls that need a script stay hidden until it runs.
-One is inlined instead of bundled: `command-fit.js` breaks long commands onto
+Two are inlined instead of bundled. `command-fit.js` breaks long commands onto
 lines, and each install control calls it right after its command so the
-lines are set before the first paint. The fonts are preloaded, and each has a
+lines are set before the first paint. `tabs.js` runs ahead of the hero's
+tabs, so they work before the module bundle loads. The fonts are preloaded, and each has a
 metric-matched local fallback in `site.css`, so the swap moves nothing.
 
 ## The hero demo
