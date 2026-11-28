@@ -260,7 +260,9 @@ html:not(.js) .js-only, .no-clipboard .copy-btn { display: none !important; }
 @media (hover: hover) { .start-tabs button:hover { color: var(--foreground); } }
 @media (prefers-reduced-motion: no-preference) { .start-tabs button { transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out); } }
 .start-panel { display: grid; gap: 10px; }
-html.js .start-panel:not([data-on]) { display: none; }
+/* Both panels share one cell, so switching tabs never changes the hero's height. */
+html.js .start-panel { grid-row: 2; grid-column: 1; }
+html.js .start-panel:not([data-on]) { visibility: hidden; }
 .start .cmd pre { padding: 12px 14px; font-size: 0.8rem; line-height: 1.6; }
 .start-prompt { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; font-size: 0.9rem; line-height: 1.55; color: var(--foreground); overflow-wrap: break-word; }
 .start-note { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--muted-foreground); max-width: 52ch; }
