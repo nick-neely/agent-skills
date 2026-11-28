@@ -69,7 +69,9 @@ dependencies because the repository declares them.
 - External skills appear only as credited members of a workflow, with source
   and license links, never as catalog entries of their own.
 - Install controls: a global/project scope toggle and copy, with optional agent
-  chips that add `-a`. No agent selected keeps the CLI's own prompt.
+  chips that add `-a`. No agent selected keeps the CLI's own prompt. The home
+  hero's install is the exception: global only, with project scope on the
+  skill page.
 - Agent-readable: raw Markdown for each page (also on `Accept: text/markdown`),
   `llms.txt` and `llms-full.txt` at root, a `/setup.md` guide that walks an
   agent through choosing and installing skills with the reader's approval, and

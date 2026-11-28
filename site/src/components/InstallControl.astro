@@ -8,13 +8,15 @@ import { AGENTS, installNote } from "../lib/commands.ts";
 interface Props {
   skill: Skill;
   agents?: boolean;
+  /** Show the global/project toggle; without it the command stays global. */
+  scope?: boolean;
   note?: boolean;
 }
-const { skill, agents = false, note = false } = Astro.props;
+const { skill, agents = false, scope = true, note = false } = Astro.props;
 const target = installTarget(skill);
 ---
 <div class="ix" data-install data-scope-root data-scope="global" data-name={skill.name} data-packed={String(target.packed)} data-kind={skill.kind} data-agents="">
-  <ScopeToggle label={`Install scope for ${skill.name}`} />
+  {scope && <ScopeToggle label={`Install scope for ${skill.name}`} />}
   {agents && (
     <span class="ix-row js-only" role="group" aria-label="Agents to install for">
       <span class="ix-label" aria-hidden="true">Agents</span>

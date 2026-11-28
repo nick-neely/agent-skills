@@ -319,6 +319,18 @@ test("the hero offers the setup prompt as visible text with a copy button", () =
   assert.ok(read(join(dist, "index.md")).includes(prompt));
 });
 
+test("the hero puts the install and the setup prompt behind tabs, with no scope toggle", () => {
+  const home = read(join(dist, "index.html"));
+  const hero = home.slice(home.indexOf('class="hero"'), home.indexOf('class="hero-demo"'));
+  const tabs = [...hero.matchAll(/role="tab" id="([^"]+)-tab" aria-controls="([^"]+)" aria-selected="(true|false)"/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.deepEqual(tabs, [["start-install", "start-install", "true"], ["start-agent", "start-agent", "false"]]);
+  for (const [id] of tabs) assert.match(hero, new RegExp(`role="tabpanel" id="${id}" aria-labelledby="${id}-tab"`));
+  assert.ok(!hero.includes("data-scope-set"), "no scope toggle in the hero");
+  assert.ok(hero.includes("--global"), "the hero command is global");
+  const handler = hero.indexOf('[data-tabs] [role="tab"]');
+  assert.ok(handler >= 0 && handler < hero.indexOf('role="tablist"'), "the tab handlers are inlined ahead of the tabs, not left to the module bundle");
+});
+
 test("llms.txt leads with the setup guide and llms-full.txt carries every SKILL.md", () => {
   const llms = read(join(dist, "llms.txt"));
   const setupLine = llms.indexOf(`${origin}/setup.md`);

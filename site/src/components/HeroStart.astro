@@ -1,0 +1,38 @@
+---
+// The hero's two ways in, sharing one box: install the featured workflow, or
+// hand an agent the setup prompt. Tabs keep the hero to one visible action.
+// Without scripts the tab list hides and both panels show, stacked.
+// The install caption describes full-stop in words, so this names the
+// featured skill itself rather than taking any skill.
+import CopyButton from "./CopyButton.astro";
+import InstallControl from "./InstallControl.astro";
+import { FEATURED, SETUP_PROMPT } from "../lib/agent-text.ts";
+import { getSkill, skillPath } from "../lib/catalog.ts";
+import tabsScript from "../scripts/tabs.js?raw";
+
+const skill = getSkill(FEATURED);
+const installs = skill.pack?.members.length ?? 0;
+const tabs = [
+  { id: "start-install", label: `Install ${skill.name}` },
+  { id: "start-agent", label: "Ask your agent" },
+];
+---
+<script is:inline set:html={tabsScript} />
+<div class="start" data-tabs>
+  <div class="start-tabs js-only" role="tablist" aria-label="How to start">
+    {tabs.map((tab, i) => (
+      <button type="button" role="tab" id={`${tab.id}-tab`} aria-controls={tab.id} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? undefined : "-1"}>{tab.label}</button>
+    ))}
+  </div>
+  <div class="start-panel" role="tabpanel" id="start-install" aria-labelledby="start-install-tab">
+    <InstallControl skill={skill} scope={false} />
+    <p class="start-note">Takes an issue to a pull request ready for you to merge. Installs all {installs} skills it needs. <a class="lu-rest" href={skillPath(skill.name)}>Requirements and project install</a></p>
+  </div>
+  <div class="start-panel" role="tabpanel" id="start-agent" aria-labelledby="start-agent-tab" tabindex="0" data-snippet="setup prompt" data-snippet-event="Copy setup prompt">
+    <div class="cmd">
+      <p class="start-prompt" data-snippet-text>{SETUP_PROMPT}</p>
+      <CopyButton label="Copy" name="Copy setup prompt" class="cmd-copy" />
+    </div>
+    <p class="start-note">Not sure where to start? Paste this into your agent and it will recommend skills from the catalog.</p>
+  </div>
+</div>

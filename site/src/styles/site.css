@@ -225,7 +225,8 @@ html:not(.js) .js-only, .no-clipboard .copy-btn { display: none !important; }
 .copy-btn > span { grid-area: 1 / 1; }
 .copy-d { visibility: hidden; }
 .copy-btn[data-copied] .copy-l { visibility: hidden; }
-.copy-btn[data-copied] .copy-d { visibility: visible; }
+/* inherit, not visible: a copy button inside a hidden hero tab panel must stay hidden. */
+.copy-btn[data-copied] .copy-d { visibility: inherit; }
 .cmd-copy { flex: none; font: 500 0.75rem/1 var(--font-mono); color: var(--muted-foreground); background: var(--card); border: 0; border-radius: var(--radius-md); padding: 0 14px; min-width: 70px; }
 .cmd-copy:focus-visible, .cmd-copy[data-copied] { color: var(--signal); }
 @media (hover: hover) { .cmd-copy:hover { color: var(--signal); } }
@@ -251,20 +252,23 @@ html:not(.js) .js-only, .no-clipboard .copy-btn { display: none !important; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 56px; align-items: center; padding: 56px 0 8px; }
 .hero h1 { font: 700 clamp(2.1rem, 4.2vw, 3.25rem)/1.04 var(--font-display); letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
 .lede { font-size: 1.06rem; line-height: 1.55; color: var(--muted-foreground); margin: 18px 0 0; max-width: 46ch; }
-.feature { margin-top: 32px; padding-top: 22px; border-top: 1px solid var(--border); display: grid; gap: 10px; }
-.feature-h { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; }
-.eyebrow { font: 500 0.75rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-foreground); }
-.feature-name { font: 600 0.95rem/1.3 var(--font-mono); color: var(--foreground); }
-.feature-p { margin: 0 0 4px; font-size: 0.92rem; line-height: 1.5; color: var(--muted-foreground); max-width: 52ch; }
-.feature .ix { gap: 8px; }
-.feature .cmd pre { padding: 12px 14px; font-size: 0.8rem; line-height: 1.6; }
-/* The setup prompt: a quieter second way in, below the install it must not outweigh. */
-.setup { margin-top: 20px; display: grid; gap: 8px; }
-.setup-h { margin: 0; font-size: 0.86rem; line-height: 1.45; color: var(--muted-foreground); }
-.setup-box { display: flex; align-items: stretch; border: 1px dashed var(--input); border-radius: var(--radius-md); min-width: 0; }
-.setup-text { flex: 1; min-width: 0; margin: 0; padding: 9px 14px; font-size: 0.84rem; line-height: 1.5; color: var(--foreground); overflow-wrap: break-word; }
-.setup-copy { background: transparent; }
-.setup-toggle { display: none; }
+/* The two ways in, as tabs: install the featured workflow or hand an agent the setup prompt. */
+.start { margin-top: 32px; display: grid; gap: 12px; }
+.start-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--border); }
+.start-tabs button { font: 500 0.82rem/1 var(--font-mono); color: var(--muted-foreground); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 12px 0; }
+.start-tabs button[aria-selected="true"] { color: var(--foreground); border-bottom-color: var(--signal); }
+.start-tabs button:focus-visible { outline-offset: 2px; }
+@media (hover: hover) { .start-tabs button:hover { color: var(--foreground); } }
+@media (prefers-reduced-motion: no-preference) { .start-tabs button { transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out); } }
+.start-panel { display: grid; gap: 10px; }
+/* Both panels share one cell, so switching tabs never changes the hero's height. */
+html.js .start-panel { grid-row: 2; grid-column: 1; }
+/* Visibility follows each tab's aria-selected, so a panel parsed after a click still matches it. */
+html.js .start:has(#start-install-tab[aria-selected="false"]) #start-install,
+html.js .start:has(#start-agent-tab[aria-selected="false"]) #start-agent { visibility: hidden; }
+.start .cmd pre { padding: 12px 14px; font-size: 0.8rem; line-height: 1.6; }
+.start-prompt { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; font-size: 0.9rem; line-height: 1.55; color: var(--foreground); overflow-wrap: break-word; }
+.start-note { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--muted-foreground); max-width: 52ch; }
 
 /* The hero demo: a 16:10 card holding the static final frame, which the
    animated island (HeroDemoLive.tsx) lays itself over at the same size.
@@ -312,12 +316,6 @@ html:not(.js) .js-only, .no-clipboard .copy-btn { display: none !important; }
   /* The fade already says the command continues; a scrollbar reads as progress. */
   .cmd pre { scrollbar-width: none; }
   .cmd pre::-webkit-scrollbar { display: none; }
-  /* The setup prompt folds to one line of actions; the text opens on request. */
-  html.js .setup-toggle { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; background: none; border: 0; border-left: 1px solid var(--border); color: var(--muted-foreground); font: 500 0.75rem/1 var(--font-mono); cursor: pointer; }
-  html.js .setup:has([data-setup-toggle][aria-expanded="false"]) .setup-text { display: none; }
-  html.js .setup:has([data-setup-toggle][aria-expanded="false"]) .setup-box { justify-content: flex-start; width: fit-content; border-style: solid; border-color: var(--border); }
-  html.js .setup:has([data-setup-toggle][aria-expanded="true"]) .setup-box { flex-wrap: wrap; }
-  html.js .setup:has([data-setup-toggle][aria-expanded="true"]) .setup-text { flex-basis: 100%; border-bottom: 1px dashed var(--input); }
   .demo { aspect-ratio: auto; }
   .demo-body { padding: 14px 16px 16px; font-size: 12px; line-height: 1.5; }
   .d-in, .d-steps { display: none !important; }
@@ -506,14 +504,13 @@ kbd { font: 500 0.75rem/1 var(--font-mono); color: var(--muted-foreground); bord
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
-  /* Stacked, the hero reads: who and why, what it looks like, then the one install. */
+  /* Stacked, the hero reads: who and why, what it looks like, then the tabbed way in. */
   .hero { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 40px; }
   .hero-copy { display: contents; }
   .hero h1 { order: 1; }
   .lede { order: 2; }
   .hero-demo { order: 3; max-width: 640px; margin-top: 28px; }
-  .feature { order: 4; margin-top: 28px; }
-  .setup { order: 5; }
+  .start { order: 4; margin-top: 28px; }
   .page { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .toc { position: static; padding-top: 20px; }
   .toc ol { display: none; }

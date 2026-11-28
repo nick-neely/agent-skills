@@ -122,6 +122,14 @@ Mono text on `surface`, a copy button that confirms with a short amber state
 change, and the scope toggle (global/project) and optional agent chips directly
 above it. The command updates in place when scope or agents change.
 
+### Hero start
+
+The landing hero offers one action at a time. Two mono tabs share one box:
+the featured workflow's install command, and the setup prompt a reader hands
+their agent. The selected tab carries an amber underline. The hero's command
+has no scope toggle and stays global; the skill page offers project scope.
+Without scripts the tabs hide and both panels show, stacked.
+
 ### Chips
 
 Mono, small, bordered; selected chips use `raised` with an amber dot, not an
