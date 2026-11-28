@@ -2,15 +2,14 @@
 // The hero's two ways in, sharing one box: install the featured workflow, or
 // hand an agent the setup prompt. Tabs keep the hero to one visible action.
 // Without scripts the tab list hides and both panels show, stacked.
+// The install caption describes full-stop in words, so this names the
+// featured skill itself rather than taking any skill.
 import CopyButton from "./CopyButton.astro";
 import InstallControl from "./InstallControl.astro";
-import { SETUP_PROMPT } from "../lib/agent-text.ts";
-import { skillPath, type Skill } from "../lib/catalog.ts";
+import { FEATURED, SETUP_PROMPT } from "../lib/agent-text.ts";
+import { getSkill, skillPath } from "../lib/catalog.ts";
 
-interface Props {
-  skill: Skill;
-}
-const { skill } = Astro.props;
+const skill = getSkill(FEATURED);
 const installs = skill.pack?.members.length ?? 0;
 const tabs = [
   { id: "start-install", label: `Install ${skill.name}` },

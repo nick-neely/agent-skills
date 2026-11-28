@@ -501,7 +501,7 @@ kbd { font: 500 0.75rem/1 var(--font-mono); color: var(--muted-foreground); bord
 
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
-  /* Stacked, the hero reads: who and why, what it looks like, then the one install. */
+  /* Stacked, the hero reads: who and why, what it looks like, then the tabbed way in. */
   .hero { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 40px; }
   .hero-copy { display: contents; }
   .hero h1 { order: 1; }

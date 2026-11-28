@@ -3,11 +3,8 @@ import Base from "../layouts/Base.astro";
 import Catalog from "../components/Catalog.astro";
 import HeroDemo from "../components/HeroDemo.astro";
 import HeroStart from "../components/HeroStart.astro";
-import { FEATURED, HOME_MARKDOWN_PATH } from "../lib/agent-text.ts";
-import { getSkill } from "../lib/catalog.ts";
+import { HOME_MARKDOWN_PATH } from "../lib/agent-text.ts";
 import { homeData } from "../lib/structured-data.ts";
-
-const featured = getSkill(FEATURED);
 ---
 <Base markdown={HOME_MARKDOWN_PATH} structuredData={homeData()}>
   <main class="wrap home" id="main">
@@ -15,7 +12,7 @@ const featured = getSkill(FEATURED);
       <div class="hero-copy">
         <h1 id="hero-h">Agent skills, with opinions.</h1>
         <p class="lede">I'm Nick, and these are the skills I give my coding agents. They're strict on purpose: every change starts with what it must prove and ends with a pull request that shows it.</p>
-        <HeroStart skill={featured} />
+        <HeroStart />
       </div>
       <div class="hero-demo">
         <HeroDemo />
