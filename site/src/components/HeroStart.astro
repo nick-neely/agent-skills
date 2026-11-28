@@ -1,0 +1,40 @@
+---
+// The hero's two ways in, sharing one box: install the featured workflow, or
+// hand an agent the setup prompt. Tabs keep the hero to one visible action.
+// Without scripts the tab list hides and both panels show, stacked.
+import CopyButton from "./CopyButton.astro";
+import InstallControl from "./InstallControl.astro";
+import { SETUP_PROMPT } from "../lib/agent-text.ts";
+import { skillPath, type Skill } from "../lib/catalog.ts";
+
+interface Props {
+  skill: Skill;
+}
+const { skill } = Astro.props;
+const installs = skill.pack?.members.length ?? 0;
+const tabs = [
+  { id: "start-install", label: `Install ${skill.name}` },
+  { id: "start-agent", label: "Ask your agent" },
+];
+---
+<div class="start" data-tabs>
+  <div class="start-tabs js-only" role="tablist" aria-label="How to start">
+    {tabs.map((tab, i) => (
+      <button type="button" role="tab" id={`${tab.id}-tab`} aria-controls={tab.id} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? undefined : "-1"}>{tab.label}</button>
+    ))}
+  </div>
+  <div class="start-panel" role="tabpanel" id="start-install" aria-labelledby="start-install-tab" data-on>
+    <InstallControl skill={skill} scope={false} />
+    <p class="start-note">The workflow in the demo. Installs all {installs} skills it needs. <a class="lu-rest" href={skillPath(skill.name)}>Details and project install</a></p>
+  </div>
+  <div class="start-panel" role="tabpanel" id="start-agent" aria-labelledby="start-agent-tab" data-snippet="setup prompt" data-snippet-event="Copy setup prompt">
+    <div class="cmd">
+      <p class="start-prompt" data-snippet-text>{SETUP_PROMPT}</p>
+      <CopyButton label="Copy" name="Copy setup prompt" class="cmd-copy" />
+    </div>
+    <p class="start-note">Not sure where to start? Paste this into your agent. It reads the catalog, recommends skills and checks with you before installing anything.</p>
+  </div>
+</div>
+<script>
+  import "../scripts/tabs.ts";
+</script>
