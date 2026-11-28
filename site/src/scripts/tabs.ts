@@ -12,8 +12,6 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-tabs]")) {
       document.getElementById(t.getAttribute("aria-controls") ?? "")?.toggleAttribute("data-on", on);
     }
     if (focus) tab.focus();
-    // A command measured while its panel was hidden has no width to fit to.
-    document.getElementById(tab.getAttribute("aria-controls") ?? "")?.querySelectorAll<HTMLElement>("[data-cmd]").forEach((pre) => window.commandFit.fit(pre));
   };
 
   root.addEventListener("click", (event) => {
