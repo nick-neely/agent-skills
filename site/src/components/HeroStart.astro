@@ -8,6 +8,7 @@ import CopyButton from "./CopyButton.astro";
 import InstallControl from "./InstallControl.astro";
 import { FEATURED, SETUP_PROMPT } from "../lib/agent-text.ts";
 import { getSkill, skillPath } from "../lib/catalog.ts";
+import tabsScript from "../scripts/tabs.js?raw";
 
 const skill = getSkill(FEATURED);
 const installs = skill.pack?.members.length ?? 0;
@@ -16,6 +17,7 @@ const tabs = [
   { id: "start-agent", label: "Ask your agent" },
 ];
 ---
+<script is:inline set:html={tabsScript} />
 <div class="start" data-tabs>
   <div class="start-tabs js-only" role="tablist" aria-label="How to start">
     {tabs.map((tab, i) => (
@@ -34,6 +36,3 @@ const tabs = [
     <p class="start-note">Not sure where to start? Paste this into your agent and it will recommend skills from the catalog.</p>
   </div>
 </div>
-<script>
-  import "../scripts/tabs.ts";
-</script>

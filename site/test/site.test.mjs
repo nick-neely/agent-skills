@@ -328,6 +328,8 @@ test("the hero puts the install and the setup prompt behind tabs, with no scope 
   assert.match(hero, /id="start-install"[^>]*data-on/, "the install panel shows first");
   assert.ok(!hero.includes("data-scope-set"), "no scope toggle in the hero");
   assert.ok(hero.includes("--global"), "the hero command is global");
+  const handler = hero.indexOf('[data-tabs] [role="tab"]');
+  assert.ok(handler >= 0 && handler < hero.indexOf('role="tablist"'), "the tab handlers are inlined ahead of the tabs, not left to the module bundle");
 });
 
 test("llms.txt leads with the setup guide and llms-full.txt carries every SKILL.md", () => {
