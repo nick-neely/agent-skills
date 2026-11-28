@@ -225,7 +225,8 @@ html:not(.js) .js-only, .no-clipboard .copy-btn { display: none !important; }
 .copy-btn > span { grid-area: 1 / 1; }
 .copy-d { visibility: hidden; }
 .copy-btn[data-copied] .copy-l { visibility: hidden; }
-.copy-btn[data-copied] .copy-d { visibility: visible; }
+/* inherit, not visible: a copy button inside a hidden hero tab panel must stay hidden. */
+.copy-btn[data-copied] .copy-d { visibility: inherit; }
 .cmd-copy { flex: none; font: 500 0.75rem/1 var(--font-mono); color: var(--muted-foreground); background: var(--card); border: 0; border-radius: var(--radius-md); padding: 0 14px; min-width: 70px; }
 .cmd-copy:focus-visible, .cmd-copy[data-copied] { color: var(--signal); }
 @media (hover: hover) { .cmd-copy:hover { color: var(--signal); } }

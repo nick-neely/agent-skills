@@ -26,7 +26,7 @@ const tabs = [
     <InstallControl skill={skill} scope={false} />
     <p class="start-note">Takes an issue to a pull request ready for you to merge. Installs all {installs} skills it needs. <a class="lu-rest" href={skillPath(skill.name)}>Requirements and project install</a></p>
   </div>
-  <div class="start-panel" role="tabpanel" id="start-agent" aria-labelledby="start-agent-tab" data-snippet="setup prompt" data-snippet-event="Copy setup prompt">
+  <div class="start-panel" role="tabpanel" id="start-agent" aria-labelledby="start-agent-tab" tabindex="0" data-snippet="setup prompt" data-snippet-event="Copy setup prompt">
     <div class="cmd">
       <p class="start-prompt" data-snippet-text>{SETUP_PROMPT}</p>
       <CopyButton label="Copy" name="Copy setup prompt" class="cmd-copy" />
