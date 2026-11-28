@@ -325,7 +325,6 @@ test("the hero puts the install and the setup prompt behind tabs, with no scope 
   const tabs = [...hero.matchAll(/role="tab" id="([^"]+)-tab" aria-controls="([^"]+)" aria-selected="(true|false)"/g)].map((m) => [m[1], m[2], m[3]]);
   assert.deepEqual(tabs, [["start-install", "start-install", "true"], ["start-agent", "start-agent", "false"]]);
   for (const [id] of tabs) assert.match(hero, new RegExp(`role="tabpanel" id="${id}" aria-labelledby="${id}-tab"`));
-  assert.match(hero, /id="start-install"[^>]*data-on/, "the install panel shows first");
   assert.ok(!hero.includes("data-scope-set"), "no scope toggle in the hero");
   assert.ok(hero.includes("--global"), "the hero command is global");
   const handler = hero.indexOf('[data-tabs] [role="tab"]');

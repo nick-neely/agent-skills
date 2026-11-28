@@ -263,7 +263,9 @@ html:not(.js) .js-only, .no-clipboard .copy-btn { display: none !important; }
 .start-panel { display: grid; gap: 10px; }
 /* Both panels share one cell, so switching tabs never changes the hero's height. */
 html.js .start-panel { grid-row: 2; grid-column: 1; }
-html.js .start-panel:not([data-on]) { visibility: hidden; }
+/* Visibility follows each tab's aria-selected, so a panel parsed after a click still matches it. */
+html.js .start:has(#start-install-tab[aria-selected="false"]) #start-install,
+html.js .start:has(#start-agent-tab[aria-selected="false"]) #start-agent { visibility: hidden; }
 .start .cmd pre { padding: 12px 14px; font-size: 0.8rem; line-height: 1.6; }
 .start-prompt { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; font-size: 0.9rem; line-height: 1.55; color: var(--foreground); overflow-wrap: break-word; }
 .start-note { margin: 0; font-size: 0.86rem; line-height: 1.5; color: var(--muted-foreground); max-width: 52ch; }

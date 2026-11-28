@@ -24,7 +24,7 @@ const tabs = [
       <button type="button" role="tab" id={`${tab.id}-tab`} aria-controls={tab.id} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? undefined : "-1"}>{tab.label}</button>
     ))}
   </div>
-  <div class="start-panel" role="tabpanel" id="start-install" aria-labelledby="start-install-tab" data-on>
+  <div class="start-panel" role="tabpanel" id="start-install" aria-labelledby="start-install-tab">
     <InstallControl skill={skill} scope={false} />
     <p class="start-note">Takes an issue to a pull request ready for you to merge. Installs all {installs} skills it needs. <a class="lu-rest" href={skillPath(skill.name)}>Requirements and project install</a></p>
   </div>

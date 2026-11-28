@@ -10,7 +10,6 @@
       const on = t === tab;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
-      document.getElementById(t.getAttribute("aria-controls"))?.toggleAttribute("data-on", on);
     }
     if (focus) tab.focus();
   };
