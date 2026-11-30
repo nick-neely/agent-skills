@@ -13,7 +13,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 The goal is the entire spec implemented on a single **integration branch**, each ticket built and proved through the `implementation-proof` method, and the result ready for the user to file as one pull request or a short stack of them.
 
-The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed: those whose blockers are all merged.
+The tickets form a **task graph**. The **frontier** consists of unstarted tickets whose blocking changes have landed on the integration branch and whose other prerequisites are verified as cleared.
 
 Start every subagent with a fresh context window.
 
@@ -35,7 +35,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 3. **Create the integration branch** from the default branch.
 
-4. **Implement the frontier.** Use a fresh **implementer subagent** for each frontier ticket, each in its own worktree on its own branch. Each implementer subagent:
+4. **Implement the frontier.** Before dispatch, verify each ticket's other prerequisites using the sources recorded on it. Exclude tickets with outstanding or unverified prerequisites. If unfinished tickets remain and all are waiting on prerequisites, report the blockers and pause before proceeding to delivery. Use a fresh **implementer subagent** for each frontier ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch tip before starting, and resets onto it if not;
    - notes that tip, then calls the Skill tool with "implementation-proof" and follows it for its ticket, comparing against that tip, starting from the entries and answers step 2 saved. You are its caller, and its Shape is one branch;
    - reports anything newly open as a blocker instead of waiting for it. Answer it from the spec, the tickets or step 2's answers, asking the user once for whatever blockers are pending together, then resume each with its answer while the others keep going;
