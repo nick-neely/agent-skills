@@ -20,7 +20,7 @@ Decide during discovery who signs in, because a visible window is only for a per
 - **headless** (opt-in, on request): sign in once in a headed browser, then test headless. After sign-in the agent saves the browser state to the run folder, closes, and the next `ab open` relaunches headless from it; `ab` deletes the state file as soon as that open succeeds, failed or interrupted runs must remove any leftover state before handoff. Sign-in is needed on every run. See [headless runs](#headless-runs).
 - **fresh**: a new headed browser with temporary storage, closed after the run. Use when requested, when scenarios test login, logout, onboarding or a first visit, or when persistence conflicts with an effective restriction (below).
 
-Scenarios that test login, logout, onboarding or a first visit always use fresh mode, headless when the agent signs in. Honor an explicit mode, including a headed one when the operator wants to watch. If persistent is incompatible, explain why and use fresh for the same target; if persistence was explicitly required, report that decision instead. Record who signed in, the mode and the observed app role.
+Scenarios that test login, logout, onboarding or a first visit always use fresh mode, which sets the session's lifetime; the browser is headless when the agent signs in. An explicit mode or display preference from the operator overrides these defaults, such as a headed fresh run (without `--headless`) when they want to watch. If persistent is incompatible, explain why and use fresh for the same target; if persistence was explicitly required, report that decision instead. Record who signed in, the mode and the observed app role.
 
 ## Configure the owned browser
 
@@ -32,7 +32,9 @@ Scenarios that test login, logout, onboarding or a first visit always use fresh 
 
 ## Agent sign-in
 
-Use only a way in the target provides for testing, as discovery found it. Never use the operator's own accounts or passwords, a password manager, a secrets vault, or cookies or state from another browser; a credential that needs any of those means a person signs in. Keep typed credentials out of the report, screenshots and recordings. Verify the visible identity, role and environment before any mutation. If the documented way in does not reach an authenticated page, record what happened and switch to a person signing in, in a headed mode, rather than trying other credentials.
+Use only a way in the target provides for testing, as discovery found it. Never use the operator's own accounts or passwords, a password manager, a secrets vault, or cookies or state from another browser; a credential that needs any of those means a person signs in. Treat a sign-in link or token as a credential: agent sign-in may use one only when it is single-use or short-lived and signs in a test-only account on a non-production target, since browser commands and shell transcripts record it; otherwise a person signs in. Keep credentials, links and tokens out of the report, screenshots and recordings. Verify the visible identity, role and environment before any mutation.
+
+If the documented way in does not reach an authenticated page, record what happened and stop trying other credentials. A person then signs in: close this run's browser, create a new run for the same target with a mode from the list above, carry the run's restrictions into its config, and link the first run from the new report.
 
 ## App sign-in
 
