@@ -10,9 +10,9 @@ When startup needs developer sign-in (for example to a secrets vault or cloud ac
 
 ## Choose a browser mode
 
-Decide during discovery who signs in, because a visible window is only for a person.
+Decide during discovery who signs in. A visible window exists for a person: one who signs in, or an operator who asks to watch.
 
-**The agent signs in** when the app needs no sign-in, or the target gives an agent its own way in: a test account whose credentials the repository, its fixtures or the supplied runtime facts record as test-only, a sign-in link a documented local command prints, or a development sign-in shortcut. Then run `new-run.mjs --mode fresh --headless`: a new headless browser with temporary storage, closed after the run. No window opens, and no sign-in state outlives the run. This is the default whenever it applies. Sign in per [agent sign-in](#agent-sign-in).
+**The agent signs in** when the app needs no sign-in, or the target gives an agent its own way in: a test account whose credentials the repository, its fixtures or the supplied runtime facts record as test-only, a sign-in link a documented local command prints, or a development sign-in shortcut. Run such a command only in a repository whose documented development workflow you would already run to start the app; for a checkout you would not run, a person signs in. Then run `new-run.mjs --mode fresh --headless`: a new headless browser with temporary storage, closed after the run. No window opens, and no sign-in state outlives the run. This is the default whenever it applies. Sign in per [agent sign-in](#agent-sign-in).
 
 **A person signs in** when sign-in needs SSO, MFA, a passkey on the operator's own device, consent, or credentials only the operator holds. Then choose:
 
@@ -32,7 +32,7 @@ Precedence: first the session's lifetime, then the display. Scenarios that test 
 
 ## Agent sign-in
 
-Use only a way in the target provides for testing, as discovery found it. Never use the operator's own accounts or passwords, a password manager, a secrets vault, or cookies or state from another browser; a credential that needs any of those means a person signs in. Treat a sign-in link or token as a credential, since browser commands and shell transcripts record it: agent sign-in may use one only when it expires on its own within a day, and signs in a test-only account on a non-production target. When the target offers several ways in, prefer one that passes no secret on the command line, such as a development sign-in shortcut. When it offers none that qualifies, a person signs in. Keep credentials, links and tokens out of the report, screenshots and recordings. Verify the visible identity, role and environment before any mutation.
+Use only a way in the target provides for testing, as discovery found it. Never use the operator's own accounts or passwords, a password manager, a secrets vault, or cookies or state from another browser; a credential that needs any of those means a person signs in. Treat a sign-in link or token as a credential, since browser commands and shell transcripts record it: agent sign-in may use one only when it expires on its own within a day, and signs in a test-only account on a non-production target. When the target offers several ways in, prefer one that passes no secret on the command line, such as a development sign-in shortcut. When it offers none that qualifies, a person signs in. Keep credentials, links and tokens out of the report, screenshots and recordings. Before any mutation, verify the environment, and the visible identity and role when the app has sign-in.
 
 If the documented way in does not reach an authenticated page, record what happened and stop trying other credentials. A person then signs in: close this run's browser, create a new run for the same target with a mode from the list above, carry the run's restrictions into its config, and link the first run from the new report.
 
