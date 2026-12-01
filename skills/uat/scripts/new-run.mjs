@@ -289,8 +289,9 @@ export function newRun(options, deps) {
     throw new Decision('could not restrict the headless run permissions; do not save sign-in state here');
   }
 
-  // Headed by default: the operator signs in through a visible window. Headless
-  // mode then tests headless with the state saved after sign-in (browser.mjs).
+  // Headed unless --headless, which a run uses when the agent signs in itself.
+  // Headless mode signs in headed, then tests headless with the state saved
+  // after sign-in (browser.mjs).
   const headed = !options.headless;
   let profileResult = null;
   let session = `uat-${runId.slice(-6)}`;
@@ -330,14 +331,15 @@ export function newRun(options, deps) {
   }
 
   const reportPath = join(runDir, 'report.md');
+  const modeLabel = `${options.mode === 'headless' ? 'headless after sign-in' : options.mode}${headed ? '' : ', headless'}`;
   const fields = {
     run_id: runId,
     skill_version: skillVersion,
     started: startedText(started),
     evidence: evidenceText(selection, runId, runDir),
     browser: profileResult
-      ? `${options.mode}, session ${session}, profile ${profileResult.relative} (${profileResult.state})`
-      : `${options.mode === 'headless' ? 'headless after sign-in' : options.mode}, session ${session}`,
+      ? `${modeLabel}, session ${session}, profile ${profileResult.relative} (${profileResult.state})`
+      : `${modeLabel}, session ${session}`,
   };
   const template = readFileSync(join(deps.skillDir, 'assets', 'report.md'), 'utf8');
   const report = template.replace(/\{\{(run_id|skill_version|started|evidence|browser)\}\}/g, (_, name) => fields[name]);

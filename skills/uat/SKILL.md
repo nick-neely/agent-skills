@@ -32,11 +32,11 @@ Turn a user goal and acceptance criteria into browser-tested evidence of behavio
 2. **Check setup.** Run `node "<skill-root>/scripts/check-setup.mjs"` to inspect readiness. If `ready` is false, repair per [setup](references/setup.md).
    Done: `ready` is true, or the blocker is recorded and you continue discovery while it is resolved.
 3. **Discover** criteria, target and test data per [requirements](references/requirements.md). No browser yet.
-   Done: criteria have IDs and sources (or you have asked the user one specific question), the target URL serves the intended app, and you know the test identity and data.
+   Done: criteria have IDs and sources (or you have asked the user one specific question), the target URL serves the intended app, and you know the test identity and data, and whether the agent or a person signs in.
 4. **Create the run and plan.** Run `scripts/new-run.mjs` per [evidence](references/evidence.md), then write the plan into `report.md` per the Plan section of [browser testing](references/testing.md).
    Done: `report.md` lists the criteria, a goal-driven usability walkthrough, and a scenario table covering every criterion, with each exploration lens considered.
-5. **Sign in** through the owned browser per [authentication](references/authentication.md); persistent mode also follows [profiles](references/profiles.md).
-   Done: an authenticated page shows the expected identity, role and environment.
+5. **Sign in** through the owned browser per [authentication](references/authentication.md): yourself when the target gives the agent its own way in, otherwise the operator in a visible window. Use fresh storage when a scenario requires it, otherwise honor an explicit mode, then apply the operator's display preference; without one, an agent sign-in runs headless. Persistent mode also follows [profiles](references/profiles.md).
+   Done: an authenticated page shows the expected identity, role and environment, or, for an app with no sign-in, its expected start page shows the environment.
 6. **Walk through the user goal, then test** per [browser testing](references/testing.md#usability-walkthrough).
    Done: the walkthrough and evidence-backed usability findings are recorded (or their coverage gap explained), every scenario has a status, every lens has a coverage value, a narrow-viewport screenshot has been viewed or the gap recorded, and the browser is left per the mode (Finish section of [browser testing](references/testing.md)).
 7. **Deliver** per [findings and retesting](references/follow-up.md).

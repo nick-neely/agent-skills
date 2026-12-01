@@ -173,7 +173,9 @@ test('report is prefilled from the template and fresh config is headed', (t) => 
   assert.equal(json.configPath, join(json.runDir, 'browser-config.json'));
   assert.deepEqual(JSON.parse(readFileSync(json.configPath, 'utf8')), { headed: true, autoConnect: false });
   assert.equal(json.session, `uat-${json.runId.slice(-6)}`);
-  assert.equal(run(fresh('--headless')).json.headed, false);
+  const headless = run(fresh('--headless')).json;
+  assert.equal(headless.headed, false);
+  assert.ok(readFileSync(headless.reportPath, 'utf8').includes(`- Browser: fresh, headless, session ${headless.session}; desktop viewport:`));
   assert.equal(json.headlessConfigPath, null);
   assert.equal(json.statePath, null);
 });
@@ -245,7 +247,9 @@ test('persistent mode reuses a marked profile headed with the same keep-alive se
   assert.equal(reused.json.session, first.json.session);
   assert.equal(reused.json.session, `uat-${targetKey('https://devone.example.com').slice(-16)}`);
   assert.equal(JSON.parse(readFileSync(reused.json.configPath, 'utf8')).idleTimeout, '0');
-  assert.equal(run([...args, '--headless']).json.headed, false);
+  const headless = run([...args, '--headless']).json;
+  assert.equal(headless.headed, false);
+  assert.ok(readFileSync(headless.reportPath, 'utf8').includes(`- Browser: persistent, headless, session ${headless.session}, profile `));
 });
 
 test('an unmarked existing profile is unverified and left untouched', (t) => {
