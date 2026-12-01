@@ -23,3 +23,5 @@ Hold the target fixed for the run: a failure is a result to report. A checked-ou
 Find the feature through visible navigation, and use the signed-in role and existing dedicated fixtures whose purpose is established. Read permitted UI lists to find suitable records. Build small inputs, such as CSV files, from a requirement-defined format, an official in-app template or a documented format, filled with established records; a template supplies format, not expected results. Use only real records and accounts.
 
 Before modifying existing data, establish its ownership and starting state, and preserve unrelated contents. Ask for a specific fixture or account only when those facts cannot be established safely.
+
+Establish who signs in: whether the target gives the agent its own way in, from the repository's development and testing docs, fixtures and supplied runtime facts. That decides the browser mode; see [choose a browser mode](authentication.md#choose-a-browser-mode).

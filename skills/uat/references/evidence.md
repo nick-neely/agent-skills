@@ -5,13 +5,14 @@
 Run once per UAT run, after discovery and before any browser launch:
 
 ```text
-node "<skill-root>/scripts/new-run.mjs" --label "<ticket-or-feature>" --mode persistent|fresh|headless --project "<project>" [--target "<url>"] [--output "<absolute-dir>"]
+node "<skill-root>/scripts/new-run.mjs" --label "<ticket-or-feature>" --mode persistent|fresh|headless --project "<project>" [--headless] [--target "<url>"] [--output "<absolute-dir>"]
 ```
 
 - Runs live under `~/.uat/runs/<project>/`, outside every repository, so they persist for retests and later planning without touching the tested project.
 - `--project` groups a project's runs: pass the tested repository's folder name (or another stable name for the app), the same on every run. Omitted, runs go to `general`.
 - `--output` is only for an output location the user explicitly asked for.
 - `--target` is required for persistent mode; see [profiles](profiles.md).
+- `--headless` runs a fresh or persistent browser without a window, as a run where the agent signs in uses; see [choose a browser mode](authentication.md#choose-a-browser-mode).
 
 In headless mode, `auth-state.json` is temporary private runtime state, never evidence. Before copying or sharing a run, verify this file is absent; finish and interruption cleanup follow [headless runs](authentication.md#headless-runs).
 

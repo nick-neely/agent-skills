@@ -173,7 +173,9 @@ test('report is prefilled from the template and fresh config is headed', (t) => 
   assert.equal(json.configPath, join(json.runDir, 'browser-config.json'));
   assert.deepEqual(JSON.parse(readFileSync(json.configPath, 'utf8')), { headed: true, autoConnect: false });
   assert.equal(json.session, `uat-${json.runId.slice(-6)}`);
-  assert.equal(run(fresh('--headless')).json.headed, false);
+  const headless = run(fresh('--headless')).json;
+  assert.equal(headless.headed, false);
+  assert.ok(readFileSync(headless.reportPath, 'utf8').includes(`- Browser: fresh, headless, session ${headless.session}; desktop viewport:`));
   assert.equal(json.headlessConfigPath, null);
   assert.equal(json.statePath, null);
 });

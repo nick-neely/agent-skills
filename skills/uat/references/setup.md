@@ -52,4 +52,4 @@ A version string is not readiness; a launch is. Keep other launch errors for dia
 
 ## Visible window for sign-in
 
-A headed browser is not necessarily visible to a person. On WSL and Linux, confirm a working desktop, WSLg or display before asking the operator to sign in ([WSLg requirements](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps)). On a headless-only host, use an existing approved authentication method or ask for that specific interactive-access decision; personal profiles and remote debugging stay off the table.
+A run where the agent signs in is headless and needs no display. When a person signs in, note that a headed browser is not necessarily visible to a person. On WSL and Linux, confirm a working desktop, WSLg or display before asking the operator to sign in ([WSLg requirements](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps)). On a headless-only host, use an existing approved authentication method or ask for that specific interactive-access decision; personal profiles and remote debugging stay off the table.

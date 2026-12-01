@@ -10,11 +10,17 @@ When startup needs developer sign-in (for example to a secrets vault or cloud ac
 
 ## Choose a browser mode
 
+Decide during discovery who signs in, because a visible window is only for a person.
+
+**The agent signs in** when the app needs no sign-in, or the target gives an agent its own way in: a test account whose credentials the repository, its fixtures or the supplied runtime facts record as test-only, a sign-in link a documented local command prints, or a development sign-in shortcut. Then run `new-run.mjs --mode fresh --headless`: a new headless browser with temporary storage, closed after the run. No window opens, and no sign-in state outlives the run. This is the default whenever it applies. Sign in per [agent sign-in](#agent-sign-in).
+
+**A person signs in** when sign-in needs SSO, MFA, a passkey on the operator's own device, consent, or credentials only the operator holds. Then choose:
+
 - **persistent** (default for recurring feature checks): one headed keep-alive browser per target, using the operator's dedicated profile and left running between runs so the sign-in carries over. Follow [profiles](profiles.md).
 - **headless** (opt-in, on request): sign in once in a headed browser, then test headless. After sign-in the agent saves the browser state to the run folder, closes, and the next `ab open` relaunches headless from it; `ab` deletes the state file as soon as that open succeeds, failed or interrupted runs must remove any leftover state before handoff. Sign-in is needed on every run. See [headless runs](#headless-runs).
 - **fresh**: a new headed browser with temporary storage, closed after the run. Use when requested, when scenarios test login, logout, onboarding or a first visit, or when persistence conflicts with an effective restriction (below).
 
-Honor an explicit mode. If persistent is incompatible, explain why and use fresh for the same target; if persistence was explicitly required, report that decision instead. Record the mode and observed app role.
+Scenarios that test login, logout, onboarding or a first visit always use fresh mode, headless when the agent signs in. Honor an explicit mode, including a headed one when the operator wants to watch. If persistent is incompatible, explain why and use fresh for the same target; if persistence was explicitly required, report that decision instead. Record who signed in, the mode and the observed app role.
 
 ## Configure the owned browser
 
@@ -24,9 +30,13 @@ Honor an explicit mode. If persistent is incompatible, explain why and use fresh
 - **Check compatibility before launch.** In researched CLI versions, `--profile` cannot combine with `--allowed-domains` or a browser `--ca-cert`. Keep those controls and choose fresh. Check installed help when unsure.
 - **Inherited overrides.** Environment variables take precedence over the config file. The checker's `envOverrides` names any inherited mode overrides for the report; `ab` removes them from each call and keeps approved settings such as `AGENT_BROWSER_EXECUTABLE_PATH` and display, proxy, CA and domain settings. If a required control cannot be separated from launch overrides, report that before launching. These steps keep the agent off the operator's browser; they are not an OS sandbox, and the agent still acts with the signed-in account's permissions.
 
+## Agent sign-in
+
+Use only a way in the target provides for testing, as discovery found it. Never use the operator's own accounts or passwords, a password manager, a secrets vault, or cookies or state from another browser; a credential that needs any of those means a person signs in. Keep typed credentials out of the report, screenshots and recordings. Verify the visible identity, role and environment before any mutation. If the documented way in does not reach an authenticated page, record what happened and switch to a person signing in, in a headed mode, rather than trying other credentials.
+
 ## App sign-in
 
-Use a visible window the operator controls. While the operator enters credentials and MFA and the callback completes, pause all agent browser activity: no screenshots, recording, snapshots, console or network inspection. Resume when the operator confirms the intended test account is signed in, then verify the visible identity, role and app access before any mutation. Account creation, new terms and permission changes stay with the operator.
+When a person signs in, use a visible window the operator controls. While the operator enters credentials and MFA and the callback completes, pause all agent browser activity: no screenshots, recording, snapshots, console or network inspection. Resume when the operator confirms the intended test account is signed in, then verify the visible identity, role and app access before any mutation. Account creation, new terms and permission changes stay with the operator.
 
 If an IdP popup was used, return to the app tab in this browser. WSL and Linux need a genuinely visible display such as WSLg; Xvfb is not visible to a person. Keep domain allowlists in place during redirects; if an IdP, callback or API origin is blocked, ask for that specific policy decision unless it was already authorized.
 
