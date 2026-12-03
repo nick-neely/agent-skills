@@ -4,7 +4,7 @@
     "path": "skills/gh-stack"
   },
   "mattpocock/skills@setup-matt-pocock-skills": {
-    "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
+    "commit": "adadb05629fd2a12717e1db6b4aa698116b6c3c9",
     "path": "skills/engineering/setup-matt-pocock-skills"
   },
   "openai/skills@gh-fix-ci": {
