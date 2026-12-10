@@ -75,7 +75,7 @@
         },
         {
           "name": "leaving-pr-comments",
-          "summary": "Write and verify evidence-backed GitHub comments and review replies.",
+          "summary": "Draft focused review comments on others' PRs, and write and verify evidence-backed GitHub comments and replies.",
           "featured": false
         },
         {

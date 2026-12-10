@@ -72,7 +72,7 @@ ln -s "$PWD/agent-skills/skills/uat" ~/.claude/skills/
 - [`file-pr`](skills/file-pr/) ([Install](docs/install.md#file-pr)) - Review the branch diff, reuse or open a PR and attach warranted UI evidence. Without a repository template, the body leads with a summary and UI evidence, then merge danger, verification and decisions.
 - [`full-send`](skills/full-send/) ([Install](docs/install.md#full-send)) - Implement an issue or spec through `implementation-proof`, then prove, file, babysit and merge.
 - [`full-stop`](skills/full-stop/) ([Install](docs/install.md#full-stop)) - Implement an issue or spec through `implementation-proof`, then prove, file and babysit, leaving the PR ready for you to merge.
-- [`leaving-pr-comments`](skills/leaving-pr-comments/) ([Install](docs/install.md#leaving-pr-comments)) - Write and verify evidence-backed GitHub comments and review replies.
+- [`leaving-pr-comments`](skills/leaving-pr-comments/) ([Install](docs/install.md#leaving-pr-comments)) - Draft focused review comments on others' PRs, and write and verify evidence-backed GitHub comments and replies.
 - [`sol-loop`](skills/sol-loop/) ([Install](docs/install.md#sol-loop)) - Run bounded independent code review with Sol through explicit T3 or native reviewer routes.
 
 ### Test flows and prepare visuals
