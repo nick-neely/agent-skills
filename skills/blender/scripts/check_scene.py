@@ -33,8 +33,8 @@ def coplanar_overlap(first, second):
             return False
     for face in fa:
         a = [va[i] for i in face]
-        center = sum(a, Vector()) / 3
-        radius = max((p - center).length for p in a)
+        center = Vector(tuple(sum(coords) / 3 for coords in zip(*a)))
+        radius = max(math.dist(p, center) for p in a)
         # Keep plane arithmetic in Python doubles. A float32 normal can reject
         # a coplanar point far from the triangle's origin.
         ux, uy, uz = (x - y for x, y in zip(a[1], a[0]))
@@ -78,7 +78,11 @@ def inspect_frame(scene, frame, checks):
         if mesh is None:
             raise ValueError(f"{name} has no mesh")
         try:
-            vertices = [part.matrix_world @ v.co for v in mesh.vertices]
+            # Blender's matrix-vector product rounds each world point to float32,
+            # which can move vertices off a shared plane before the overlap test.
+            rows = tuple(tuple(row) for row in part.matrix_world)[:3]
+            vertices = [tuple(a*x + b*y + c*z + d for a, b, c, d in rows)
+                        for x, y, z in (v.co for v in mesh.vertices)]
             faces = [tuple(t.vertices) for t in mesh.loop_triangles]
         finally:
             part.to_mesh_clear()
@@ -89,7 +93,7 @@ def inspect_frame(scene, frame, checks):
     def distance(a, b):
         if a == b:
             raise ValueError("Use two different objects")
-        left, right = geometry(a), geometry(b)
+        left, right = map(geometry, sorted((a, b)))
         if left[2].overlap(right[2]):
             return 0.0
         gap = min(tree.find_nearest(vertices[i])[3]
