@@ -36,15 +36,15 @@ Check the changed objects and inspect any preview you rely on. Save a checkpoint
 
 For a CPU preview with a render thread budget, set Blender's thread count in the live scene. This controls rendering only. Use a separate process limit if the whole job must be capped.
 
-Save this as `light.js`. Substitute a light in the active scene and a fresh absolute output path. Keep the camera and preview settings fixed.
+Save this as `light.js`. Substitute a light in the active scene and a fresh absolute output path. Keep the camera and preview settings fixed. Switch to fixed mode before reading the stored count because automatic mode reports the detected thread count.
 
 ```js
 const light = C.scene.objects.get("Key");
 const r = C.scene.render;
 const mode = r.threads_mode;
+r.threads_mode = "FIXED";
 const count = r.threads;
 try {
-  r.threads_mode = "FIXED";
   r.threads = 3;
   light.data.energy = 15;
   await ba.render.frame({
