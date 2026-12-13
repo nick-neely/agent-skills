@@ -18,11 +18,11 @@ For a reference match, fix the camera projection, framing and scale before fitti
 
 Honor the requested runtime and prefer an existing project workflow that meets the target. Check `blender --version` for stock Blender. The examples use a POSIX shell. Substitute the executable path if needed.
 
-- **Fresh Blender Python** is the default for a complete builder, precise version requirements, batch work and reproducible revisions. Start each run from the same inputs. Put an input .blend after the startup flags and before the script when editing an existing scene.
-- **Baku CLI** suits many small live revisions when JavaScript and Baku's bundled Blender version fit the job. Read [Baku](references/baku.md) for isolation, checkpoints and recovery.
-- **Persistent Blender Python** suits expensive scene setup followed by incremental edits that need native bpy or the target version. Read [persistent Python](references/persistent.md) to run one private process and replay edits.
+- **Baku CLI** is a good first choice for rapid visual exploration when its bundled Blender version fits and JavaScript can drive the edits. If the project already has Baku scripts, try them on a working copy before translating them. For a new design, try one small edit and preview in the same session before committing to a longer loop. Read [Baku](references/baku.md) for isolation, checkpoints and recovery.
+- **Persistent Blender Python** keeps the same live feedback loop when you need native bpy or a specific Blender version. Favor it when successive edits would repeat expensive setup. Read [persistent Python](references/persistent.md) for a private process and replay.
+- **Fresh Blender Python** is the default for complete builds, repeatable batches and isolated revisions when loading and rebuilding are cheap.
 
-If an optional runtime is unavailable, use fresh Python when it satisfies the request.
+If an optional runtime is unavailable, use fresh Python when it satisfies the request. To edit an existing scene, insert the input .blend path after the startup flags and before `--python build.py`.
 
 ```sh
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python build.py
@@ -36,7 +36,9 @@ For new geometry, establish the major masses, support surfaces and pivots first.
 
 Inspect the work yourself. Use the scene, a viewport or a low-cost render to judge silhouette, materials and detail at the intended scale. Choose extra views for specific risks. Expose hidden joins from behind, check expressions at thumbnail size, look past glass at an angle or view a stream from two angles to check its exit direction, path and landing.
 
-For batches, run shared checks across the set. Inspect representative examples together in the destination scene or a shared test scene, then investigate outliers and high-impact assets individually. When placing game props, check scale, origins, collisions and rendering cost against the project's requirements.
+For batches, run shared checks across the set. Inspect representative examples together in the destination scene or a shared test scene, then investigate outliers and high-impact assets individually. When placing game props, check scale, origins and collisions.
+
+For real-time assets, follow the project's performance budget. If none is given, compare similar assets at the intended screen size and repetition count. Check evaluated or exported triangles after modifiers, including visible copies in the scene total. Simplify detail that disappears at gameplay distance and verify the silhouette again. For close-up renders, keep geometry that improves contours, highlights or shadows.
 
 ## 4. Verify the result
 
