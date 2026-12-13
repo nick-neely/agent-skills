@@ -26,8 +26,14 @@ def vector(values):
 def local_pair(first, second):
     # BVHs and projected points use float32. Recenter both meshes together
     # before conversion so a distant scene origin cannot erase small details.
-    anchors = [vertices[faces[0][0]] for vertices, faces in (first, second)]
-    origin = tuple((a + b) / 2 for a, b in zip(*anchors))
+    # The midpoint of the overlap (or gap) on each axis is independent of
+    # face order. A remote island on one mesh cannot pull it past the other.
+    bounds = []
+    for vertices, faces in (first, second):
+        points = [vertices[i] for i in {index for face in faces for index in face}]
+        bounds.append([(min(p[i] for p in points), max(p[i] for p in points)) for i in range(3)])
+    origin = tuple((max(lo1, lo2) + min(hi1, hi2)) / 2
+                   for (lo1, hi1), (lo2, hi2) in zip(*bounds))
     for vertices, faces in (first, second):
         points = [tuple(x - y for x, y in zip(v, origin)) for v in vertices]
         yield points, faces, BVHTree.FromPolygons(points, faces, all_triangles=True)

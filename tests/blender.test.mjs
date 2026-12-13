@@ -41,9 +41,9 @@ part.name = "Carriage"
 part.keyframe_insert(data_path="location", frame=1)
 part.location.x = 4
 part.keyframe_insert(data_path="location", frame=2)
-def triangle(name, points):
+def triangle(name, points, faces=((0, 1, 2),)):
     mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(points, [], [(0, 1, 2)])
+    mesh.from_pydata(points, [], faces)
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
     return obj
@@ -72,6 +72,16 @@ for name in ("A", "B"):
     obj.rotation_euler = (0.25, 0.75, 0.9)
     obj.location = (200000, 200000, 20000)
     obj.scale = (1/1024,) * 3
+probe = bpy.data.objects["FarA"].copy()
+probe.name = "Probe"
+probe.location = (0, 0, 0)
+bpy.context.collection.objects.link(probe)
+remote = [(0, 1e9, 0), (4096, 1e9, 0), (0, 1e9 + 4096, 0)]
+for order, faces in [("First", [(3, 4, 5), (0, 1, 2)]), ("Last", [(0, 1, 2), (3, 4, 5)])]:
+    for label, z in [("Cross", 0), ("Gap", 10.24)]:
+        obj = triangle(label + order, [(-20, 2, z), (20, 2, z), (20, 6, z)] + remote, faces)
+        obj.rotation_euler = probe.rotation_euler
+        obj.scale = probe.scale
 bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
 `);
   const built = run(live, "make.py\nadd motion.py\n:quit\n");
@@ -117,6 +127,17 @@ bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
   assert.deepEqual(gaps.slice(6).map(row => row.passed),
     [true, true, false, false, true, true, true, true]);
   assert.equal(new Set(gaps.slice(10).map(row => row.measured)).size, 1);
+
+  write("order.json", JSON.stringify({ checks: ["First", "Last"].flatMap(order => [
+    ["clearance", "Probe", "Cross" + order, 0.0001],
+    ["clearance", "Cross" + order, "Probe", 0.0001],
+    ["clearance", "Probe", "Gap" + order, 0.009],
+    ["clearance", "Gap" + order, "Probe", 0.009],
+  ]) }));
+  const ordered = run(["case.blend", "--python", join(scripts, "check_scene.py"), "--", "order.json"]);
+  const results = ordered.stdout.split("\n").filter(line => line.startsWith("{")).map(line => JSON.parse(line));
+  assert.deepEqual(results.map(row => row.passed), [false, false, true, true, false, false, true, true]);
+  assert.equal(ordered.status, 1);
 
   const clamped = inspect([2000000]);
   assert.equal(clamped.status, 1);
