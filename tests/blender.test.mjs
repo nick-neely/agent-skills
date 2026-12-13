@@ -41,6 +41,13 @@ part.name = "Carriage"
 part.keyframe_insert(data_path="location", frame=1)
 part.location.x = 4
 part.keyframe_insert(data_path="location", frame=2)
+for name, sign, z in [("Up", 1, 0), ("Down", -1, 0), ("Loose", 1, 2)]:
+    mesh = bpy.data.meshes.new(name)
+    points = [(-2, -sign, z), (2, -sign, z), (0, 2*sign, z)]
+    if name == "Loose":
+        points.append((0, 0, 0))
+    mesh.from_pydata(points, [], [(0, 1, 2)])
+    bpy.context.collection.objects.link(bpy.data.objects.new(name, mesh))
 bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
 `);
   const built = run(live, "make.py\nadd motion.py\n:quit\n");
@@ -55,6 +62,22 @@ bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
     ] }));
     return run(["case.blend", "--python", join(scripts, "check_scene.py"), "--", "spec.json"]);
   }
+  write("exit.py", "raise SystemExit(0)");
+  const early = run(live, "exit.py\nmake.py\n");
+  assert.equal(early.status, 1);
+  assert.match(early.stdout + early.stderr, /Edit exited before completion: .*exit.py/);
+  assert.doesNotMatch(early.stdout, /APPLIED .*make/);
+
+  write("surface.json", JSON.stringify({ checks: [
+    ["clearance", "Up", "Down", 0.5],
+    ["contact", "Up", "Loose", 0.001],
+  ] }));
+  const surface = run(["case.blend", "--python", join(scripts, "check_scene.py"), "--",
+    "surface.json"]);
+  assert.equal(surface.status, 1);
+  const gaps = surface.stdout.split("\n").filter(line => line.startsWith("{")).map(line => JSON.parse(line));
+  assert.deepEqual(gaps.map(row => [row.measured, row.passed]), [[0, false], [2, false]]);
+
   const clamped = inspect([2000000]);
   assert.equal(clamped.status, 1);
   assert.match(clamped.stdout + clamped.stderr, /Cannot evaluate frame/);

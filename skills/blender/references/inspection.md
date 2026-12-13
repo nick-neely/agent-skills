@@ -36,7 +36,7 @@ Use a local landmark at an actual outlet or axle. A rotated taper can shift the 
 
 ## Interpret and repair
 
-A triangle crossing counts as zero distance. Otherwise the helper samples vertices against the opposing surfaces in both directions. Edge-to-edge gaps can be smaller. One touch can hide deep penetration or a floating seam. A fully enclosed part can have positive surface distance. Inspect sections and use containment or signed distances where these matter. Realize instances on a diagnostic copy when object meshes omit them.
+A triangle crossing counts as zero distance. For coplanar crossings the helper projects triangles within a plane tolerance of 1e-7 times the test triangle radius. Otherwise it samples face vertices against the opposing surfaces in both directions. Edge-to-edge gaps can be smaller. One touch can hide deep penetration or a floating seam. A fully enclosed part can have positive surface distance. Inspect sections and use containment or signed distances where these matter. Realize instances on a diagnostic copy when object meshes omit them.
 
 Trace suspect parts to a grounded support through real contacts. Check names against the scene before reshaping anything. For moving assemblies, include every possible obstacle, exempting only designed contacts. Generate additional pairs or use a scene-specific sweep. A short list of named pairs cannot establish a clear path.
 

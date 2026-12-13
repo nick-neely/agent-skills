@@ -16,6 +16,9 @@ while True:
     line = line.rstrip("\r\n")
     if line.strip():
         path = Path(line).resolve(strict=True)
-        runpy.run_path(str(path), run_name="__main__")
+        try:
+            runpy.run_path(str(path), run_name="__main__")
+        except SystemExit as exc:
+            raise RuntimeError(f"Edit exited before completion: {path}") from exc
         bpy.context.view_layer.update()
         print(f"APPLIED {path}", flush=True)

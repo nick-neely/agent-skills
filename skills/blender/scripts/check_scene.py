@@ -8,6 +8,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import intersect_tri_tri_2d, normal
 
 
 def number(value):
@@ -20,6 +21,32 @@ def vector(values):
     if not isinstance(values, list) or len(values) != 3:
         raise ValueError("Expected [x, y, z]")
     return Vector([number(v) for v in values])
+
+
+def coplanar_overlap(first, second):
+    # BVHTree.overlap skips coplanar crossings. Query a sphere enclosing each
+    # triangle of the smaller mesh, then project candidates along its dominant axis.
+    (va, fa, _), (vb, fb, tree) = sorted((first, second), key=lambda mesh: len(mesh[1]))
+    for axis in range(3):
+        if (max(p[axis] for p in va) < min(p[axis] for p in vb)
+                or max(p[axis] for p in vb) < min(p[axis] for p in va)):
+            return False
+    for face in fa:
+        a = [va[i] for i in face]
+        center = sum(a, Vector()) / 3
+        radius = max((p - center).length for p in a)
+        n = normal(*a)
+        if not n.length_squared:
+            continue
+        axis = max(range(3), key=lambda i: abs(n[i]))
+        for _, _, index, _ in tree.find_nearest_range(center, radius * 1.000001):
+            b = [vb[i] for i in fb[index]]
+            if any(abs(n.dot(p - a[0])) > radius * 1e-7 for p in b):
+                continue
+            projected = [Vector((p[(axis + 1) % 3], p[(axis + 2) % 3])) for p in a + b]
+            if intersect_tri_tri_2d(*projected):
+                return True
+    return False
 
 
 def inspect_frame(scene, frame, checks):
@@ -51,17 +78,18 @@ def inspect_frame(scene, frame, checks):
             part.to_mesh_clear()
         if not faces or any(not math.isfinite(c) for v in vertices for c in v):
             raise ValueError(f"{name} needs finite geometry with faces")
-        return vertices, BVHTree.FromPolygons(vertices, faces, all_triangles=True)
+        return vertices, faces, BVHTree.FromPolygons(vertices, faces, all_triangles=True)
 
     def distance(a, b):
         if a == b:
             raise ValueError("Use two different objects")
-        va, ta = geometry(a)
-        vb, tb = geometry(b)
-        if ta.overlap(tb):
+        left, right = geometry(a), geometry(b)
+        if left[2].overlap(right[2]):
             return 0.0
-        return min(min(tree.find_nearest(v)[3] for v in points)
-                   for tree, points in [(ta, vb), (tb, va)])
+        gap = min(tree.find_nearest(vertices[i])[3]
+                  for (vertices, faces, _), (_, _, tree) in ((left, right), (right, left))
+                  for i in {index for face in faces for index in face})
+        return 0.0 if gap and coplanar_overlap(left, right) else gap
 
     def measure(kind, args):
         if kind in ("contact", "clearance"):
@@ -72,7 +100,7 @@ def inspect_frame(scene, frame, checks):
             return (obj(name).matrix_world @ vector(local) - vector(expected)).length
         if kind == "bounds":
             name, side, axis, expected = args
-            points, _ = geometry(name)
+            points, _, _ = geometry(name)
             index = {"x": 0, "y": 1, "z": 2}[axis]
             extreme = {"min": min, "max": max}[side](p[index] for p in points)
             return abs(extreme - number(expected))

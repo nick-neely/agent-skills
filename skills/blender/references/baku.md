@@ -22,7 +22,7 @@ base.location.x = 0.25;
 await ba.session.save({path: "<project>/revision-02.blend"});
 await ba.render.frame({
   path: "<project>/review-02.png", engine: "CYCLES", device: "CPU",
-  samples: 4, width: 640, height: 480
+  file_format: "PNG", samples: 4, width: 640, height: 480
 });
 ```
 

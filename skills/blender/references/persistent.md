@@ -24,11 +24,14 @@ Files share the scene and imported modules. Each file has fresh script globals. 
 import bpy
 from pathlib import Path
 
-scene = bpy.context.scene
-scene.render.image_settings.file_format = "PNG"
-scene.render.filepath = str(Path("review-02.png").resolve())
 bpy.ops.wm.save_as_mainfile(filepath=str(Path("review-02.blend").resolve()))
-bpy.ops.render.render(write_still=True)
+preview = bpy.context.scene.copy()
+try:
+    preview.render.image_settings.file_format = "PNG"
+    preview.render.filepath = str(Path("review-02.png").resolve())
+    bpy.ops.render.render(scene=preview.name, write_still=True)
+finally:
+    bpy.data.scenes.remove(preview)
 ```
 
 Keep the last verified save separate. An uncaught exception terminates this worker because an edit may already have changed the scene. Inspect any files it wrote. Restart from the last verified checkpoint and run only the remaining steps, or replay the sequence from clean inputs. The helper opens no service and never saves on exit.
