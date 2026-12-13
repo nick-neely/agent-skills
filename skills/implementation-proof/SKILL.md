@@ -2,8 +2,8 @@
 name: implementation-proof
 description: Shared method for implementing a change with proof - say what the work must prove, build it test-first, check it running, then audit and review. Use when a calling workflow such as implement, implement-spec, full-send or full-stop names this skill.
 metadata:
-  requires: tdd comment-audit code-review
-  uses: uat flow-walk github/gh-stack@gh-stack
+  requires: tdd
+  uses: comment-audit code-review uat flow-walk github/gh-stack@gh-stack
 ---
 
 # Implementation proof
@@ -65,7 +65,21 @@ Done: each check has a result, or is recorded as not run with its blocker or def
 
 ## 4. Audit and review
 
-Call the Skill tool with "comment-audit" in apply mode on the current change. Then call "code-review", passing the ticket and comparing against the caller's commit, with uncommitted work included.
+Use full review by default. Only the standalone implementation workflow can give permission to consider self-review. Spec batches, stacks and delivery workflows always get full review.
+
+For interacting state changes, derive the expected outcome from the requirements independently of the implementation and its tests. Surface unresolved ambiguity before proposing a correction.
+
+With permission, check whether the current branch already belongs to a stack. Read the project's review rules, including any in CONTRIBUTING.md. Inspect the entire scoped diff against the ticket, including new files, other callers and nearby comments. Self-review is enough only if all of these hold:
+
+- One local behavior changed on a single branch outside any stack. You directly observed the expected result, including relevant boundary cases.
+- The change preserves public contracts, permissions, money calculations, stored data, shared state, retries and cross-system behavior.
+- No explicit review request or project review requirement would be skipped. No substantive concern, scope expansion or uncertainty remains.
+
+If any condition fails, continue with full review. If eligible, correct stale comments and confirm the required checks on the final code. Reuse passing results only when code, inputs and environment still match and the project allows it. Rerun the rest. Report "self-reviewed" with the evidence and go to step 5.
+
+### Full review
+
+If either review skill below is missing, stop and name it. Call the Skill tool with "comment-audit" in apply mode on the current change. Then call "code-review", passing the ticket and comparing against the caller's commit, with uncommitted work included.
 
 A round is one review and the fixes it prompts. Fix each substantive finding, and report one you cannot fix within the ticket. When a fix changes what a runtime check covered or what a user or an API caller sees or does, check it at runtime before the next review, by the skill's own recheck rule where one ran, otherwise by the row of step 1's table that fits the fix. Then call "code-review" again on the whole change, passing every substantive finding from earlier rounds, until a round finds nothing substantive. Follow the project's review rules for how many rounds a change needs and when review stops; without them, stop after three reviews. When the reviews run out, report every substantive finding still open, and any fix the last round made, as unreviewed, rather than settling either yourself. Run the required checks on the final code.
 

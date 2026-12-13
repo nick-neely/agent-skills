@@ -51,6 +51,9 @@ ln -s "$PWD/agent-skills/skills/uat" ~/.claude/skills/
 
 ## Skills
 
+For one standalone ticket, `/implement` automatically considers self-review
+for a verified local change. Project review rules still apply.
+
 <!-- skills-catalog:start -->
 <!-- Generated; do not edit by hand. Edit catalog.json, then run: node scripts/validate-skills.mjs --write-readme -->
 
