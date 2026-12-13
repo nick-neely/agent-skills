@@ -59,10 +59,19 @@ triangle("TiltB", [tilted(-20, 2), tilted(20, 2), tilted(20, 6)])
 for obj in [
     triangle("A", [(0, 0, 0), (10, 0, 0), (0, 10, 0)]),
     triangle("B", [(-20, 2, 0), (20, 2, 0), (20, 6, 0)]),
+    triangle("C", [(0, 0, 0), (10, 0, 0), (0, 10, 0)]),
+    triangle("BB", [(-20, 2, 2e-6), (20, 2, 2e-6), (20, 6, 2e-6)]),
     triangle("Offset", [(-20, 2, 3), (20, 2, 3), (20, 6, 3)]),
 ]:
     obj.rotation_euler = (0.3, 0.5, 0.7)
     obj.location = (10, 20, 30)
+for name in ("A", "B"):
+    obj = bpy.data.objects[name].copy()
+    obj.name = "Far" + name
+    bpy.context.collection.objects.link(obj)
+    obj.rotation_euler = (0.25, 0.75, 0.9)
+    obj.location = (200000, 200000, 20000)
+    obj.scale = (1/1024,) * 3
 bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
 `);
   const built = run(live, "make.py\nadd motion.py\n:quit\n");
@@ -92,6 +101,12 @@ bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
     ["clearance", "B", "A", 1],
     ["clearance", "A", "Offset", 1],
     ["clearance", "Offset", "A", 1],
+    ["clearance", "FarA", "FarB", 0.0001],
+    ["clearance", "FarB", "FarA", 0.0001],
+    ...["A", "C"].flatMap(name => [
+      ["clearance", name, "BB", 1e-6],
+      ["clearance", "BB", name, 1e-6],
+    ]),
   ] }));
   const surface = run(["case.blend", "--python", join(scripts, "check_scene.py"), "--",
     "surface.json"]);
@@ -99,7 +114,9 @@ bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
   const gaps = surface.stdout.split("\n").filter(line => line.startsWith("{")).map(line => JSON.parse(line));
   assert.deepEqual(gaps.slice(0, 6).map(row => [row.measured, row.passed]),
     [[0, false], [2, false], [0, false], [0, false], [0, false], [0, false]]);
-  assert.deepEqual(gaps.slice(6).map(row => row.passed), [true, true]);
+  assert.deepEqual(gaps.slice(6).map(row => row.passed),
+    [true, true, false, false, true, true, true, true]);
+  assert.equal(new Set(gaps.slice(10).map(row => row.measured)).size, 1);
 
   const clamped = inspect([2000000]);
   assert.equal(clamped.status, 1);

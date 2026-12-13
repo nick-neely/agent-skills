@@ -23,6 +23,31 @@ def vector(values):
     return Vector([number(v) for v in values])
 
 
+def local_pair(first, second):
+    # BVHs and projected points use float32. Recenter both meshes together
+    # before conversion so a distant scene origin cannot erase small details.
+    anchors = [vertices[faces[0][0]] for vertices, faces in (first, second)]
+    origin = tuple((a + b) / 2 for a, b in zip(*anchors))
+    for vertices, faces in (first, second):
+        points = [tuple(x - y for x, y in zip(v, origin)) for v in vertices]
+        yield points, faces, BVHTree.FromPolygons(points, faces, all_triangles=True)
+
+
+def plane(points):
+    center = tuple(sum(coords) / 3 for coords in zip(*points))
+    radius = max(math.dist(p, center) for p in points)
+    ux, uy, uz = (x - y for x, y in zip(points[1], points[0]))
+    vx, vy, vz = (x - y for x, y in zip(points[2], points[0]))
+    n = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+    length = math.hypot(*n)
+    return center, radius, tuple(c / length for c in n) if length else None
+
+
+def on_plane(points, origin, normal, tolerance):
+    offsets = (math.fsum(normal[i] * (p[i] - origin[i]) for i in range(3)) for p in points)
+    return all(abs(offset) <= tolerance for offset in offsets)
+
+
 def coplanar_overlap(first, second):
     # BVHTree.overlap skips coplanar crossings. Query a sphere enclosing each
     # triangle of the smaller mesh, then project candidates along its dominant axis.
@@ -33,22 +58,16 @@ def coplanar_overlap(first, second):
             return False
     for face in fa:
         a = [va[i] for i in face]
-        center = Vector(tuple(sum(coords) / 3 for coords in zip(*a)))
-        radius = max(math.dist(p, center) for p in a)
-        # Keep plane arithmetic in Python doubles. A float32 normal can reject
-        # a coplanar point far from the triangle's origin.
-        ux, uy, uz = (x - y for x, y in zip(a[1], a[0]))
-        vx, vy, vz = (x - y for x, y in zip(a[2], a[0]))
-        n = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
-        length = math.hypot(*n)
-        if not length:
+        center, radius, n = plane(a)
+        if n is None:
             continue
-        axis = max(range(3), key=lambda i: abs(n[i]))
         for _, _, index, _ in tree.find_nearest_range(center, radius * 1.000001):
             b = [vb[i] for i in fb[index]]
-            offsets = (math.fsum(n[i] * (p[i] - a[0][i]) for i in range(3)) for p in b)
-            if any(abs(offset) > length * radius * 1e-7 for offset in offsets):
+            _, other_radius, m = plane(b)
+            tolerance = min(radius, other_radius) * 1e-7
+            if m is None or not on_plane(b, a[0], n, tolerance) or not on_plane(a, b[0], m, tolerance):
                 continue
+            axis = max(range(3), key=lambda i: abs(n[i]) + abs(m[i]))
             projected = [Vector((p[(axis + 1) % 3], p[(axis + 2) % 3])) for p in a + b]
             if intersect_tri_tri_2d(*projected):
                 return True
@@ -88,12 +107,12 @@ def inspect_frame(scene, frame, checks):
             part.to_mesh_clear()
         if not faces or any(not math.isfinite(c) for v in vertices for c in v):
             raise ValueError(f"{name} needs finite geometry with faces")
-        return vertices, faces, BVHTree.FromPolygons(vertices, faces, all_triangles=True)
+        return vertices, faces
 
     def distance(a, b):
         if a == b:
             raise ValueError("Use two different objects")
-        left, right = map(geometry, sorted((a, b)))
+        left, right = local_pair(geometry(a), geometry(b))
         if left[2].overlap(right[2]):
             return 0.0
         gap = min(tree.find_nearest(vertices[i])[3]
@@ -110,7 +129,7 @@ def inspect_frame(scene, frame, checks):
             return (obj(name).matrix_world @ vector(local) - vector(expected)).length
         if kind == "bounds":
             name, side, axis, expected = args
-            points, _, _ = geometry(name)
+            points, _ = geometry(name)
             index = {"x": 0, "y": 1, "z": 2}[axis]
             extreme = {"min": min, "max": max}[side](p[index] for p in points)
             return abs(extreme - number(expected))
