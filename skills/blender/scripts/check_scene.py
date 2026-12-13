@@ -8,7 +8,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from mathutils.geometry import intersect_tri_tri_2d, normal
+from mathutils.geometry import intersect_tri_tri_2d
 
 
 def number(value):
@@ -35,13 +35,19 @@ def coplanar_overlap(first, second):
         a = [va[i] for i in face]
         center = sum(a, Vector()) / 3
         radius = max((p - center).length for p in a)
-        n = normal(*a)
-        if not n.length_squared:
+        # Keep plane arithmetic in Python doubles. A float32 normal can reject
+        # a coplanar point far from the triangle's origin.
+        ux, uy, uz = (x - y for x, y in zip(a[1], a[0]))
+        vx, vy, vz = (x - y for x, y in zip(a[2], a[0]))
+        n = (uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx)
+        length = math.hypot(*n)
+        if not length:
             continue
         axis = max(range(3), key=lambda i: abs(n[i]))
         for _, _, index, _ in tree.find_nearest_range(center, radius * 1.000001):
             b = [vb[i] for i in fb[index]]
-            if any(abs(n.dot(p - a[0])) > radius * 1e-7 for p in b):
+            offsets = (math.fsum(n[i] * (p[i] - a[0][i]) for i in range(3)) for p in b)
+            if any(abs(offset) > length * radius * 1e-7 for offset in offsets):
                 continue
             projected = [Vector((p[(axis + 1) % 3], p[(axis + 2) % 3])) for p in a + b]
             if intersect_tri_tri_2d(*projected):

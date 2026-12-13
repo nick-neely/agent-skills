@@ -41,13 +41,19 @@ part.name = "Carriage"
 part.keyframe_insert(data_path="location", frame=1)
 part.location.x = 4
 part.keyframe_insert(data_path="location", frame=2)
-for name, sign, z in [("Up", 1, 0), ("Down", -1, 0), ("Loose", 1, 2)]:
+def triangle(name, points):
     mesh = bpy.data.meshes.new(name)
-    points = [(-2, -sign, z), (2, -sign, z), (0, 2*sign, z)]
-    if name == "Loose":
-        points.append((0, 0, 0))
     mesh.from_pydata(points, [], [(0, 1, 2)])
     bpy.context.collection.objects.link(bpy.data.objects.new(name, mesh))
+
+triangle("Up", [(-2, -1, 0), (2, -1, 0), (0, 2, 0)])
+triangle("Down", [(-2, 1, 0), (2, 1, 0), (0, -2, 0)])
+triangle("Loose", [(-2, -1, 2), (2, -1, 2), (0, 2, 2), (0, 0, 0)])
+def tilted(x, y):
+    return (-9*x - y, 7*x - 4*y, 10*x + 9*y)
+
+triangle("TiltA", [tilted(0, 0), tilted(10, 0), tilted(0, 10)])
+triangle("TiltB", [tilted(-20, 2), tilted(20, 2), tilted(20, 6)])
 bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
 `);
   const built = run(live, "make.py\nadd motion.py\n:quit\n");
@@ -71,12 +77,15 @@ bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
   write("surface.json", JSON.stringify({ checks: [
     ["clearance", "Up", "Down", 0.5],
     ["contact", "Up", "Loose", 0.001],
+    ["clearance", "TiltA", "TiltB", 1],
+    ["clearance", "TiltB", "TiltA", 1],
   ] }));
   const surface = run(["case.blend", "--python", join(scripts, "check_scene.py"), "--",
     "surface.json"]);
   assert.equal(surface.status, 1);
   const gaps = surface.stdout.split("\n").filter(line => line.startsWith("{")).map(line => JSON.parse(line));
-  assert.deepEqual(gaps.map(row => [row.measured, row.passed]), [[0, false], [2, false]]);
+  assert.deepEqual(gaps.map(row => [row.measured, row.passed]),
+    [[0, false], [2, false], [0, false], [0, false]]);
 
   const clamped = inspect([2000000]);
   assert.equal(clamped.status, 1);
