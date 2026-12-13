@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const scripts = fileURLToPath(new URL("../skills/blender/scripts/", import.meta.url));
+
+test("Blender replays live edits, finds a subframe collision and stops on errors", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "blender test "));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const write = (name, text) => writeFileSync(join(cwd, name), text);
+  function run(args, input = "") {
+    const proc = spawnSync("blender", [
+      "--background", "--factory-startup", "--disable-autoexec",
+      "--python-exit-code", "1", ...args,
+    ], { cwd, input, encoding: "utf8", timeout: 60_000 });
+    if (proc.error) throw proc.error;
+    return proc;
+  }
+
+  if (spawnSync("blender", ["--version"]).error?.code === "ENOENT") {
+    return t.skip("Blender CLI unavailable");
+  }
+  const live = ["--python", join(scripts, "live.py")];
+  write("make.py", `import bpy
+part = bpy.data.objects["Cube"]
+part.name = "Base"
+part.location.z = 1
+bpy.ops.mesh.primitive_cube_add(location=(0, 0, 3))
+bpy.context.object.name = "Top"
+`);
+  write("add motion.py", `import bpy
+from pathlib import Path
+assert "part" not in globals()
+bpy.ops.mesh.primitive_cube_add(location=(-4, 0, 1))
+part = bpy.context.object
+part.name = "Carriage"
+part.keyframe_insert(data_path="location", frame=1)
+part.location.x = 4
+part.keyframe_insert(data_path="location", frame=2)
+bpy.ops.wm.save_as_mainfile(filepath=str(Path("case.blend").resolve()))
+`);
+  const built = run(live, "make.py\nadd motion.py\n:quit\n");
+  assert.equal(built.status, 0, built.stdout + built.stderr);
+
+  function inspect(frames) {
+    write("spec.json", JSON.stringify({ frames, checks: [
+      ["bounds", "Base", "min", "z", 0, 0.001],
+      ["contact", "Base", "Top", 0.001],
+      ["landmark", "Top", [0, 0, -1], [0, 0, 2], 0.001],
+      ["clearance", "Base", "Carriage", 0.1],
+    ] }));
+    return run(["case.blend", "--python", join(scripts, "check_scene.py"), "--", "spec.json"]);
+  }
+  const clamped = inspect([2000000]);
+  assert.equal(clamped.status, 1);
+  assert.match(clamped.stdout + clamped.stderr, /Cannot evaluate frame/);
+  const clear = inspect([1, 2]);
+  assert.equal(clear.status, 0, clear.stdout + clear.stderr);
+  const blocked = inspect([1, 1.5, 2]);
+  assert.equal(blocked.status, 1);
+  const rows = blocked.stdout.split("\n").filter(line => line.startsWith("{")).map(line => JSON.parse(line));
+  assert.equal(rows.length, 12);
+  assert.deepEqual(rows.filter(row => !row.passed).map(row => [row.frame, row.check]), [[1.5, "clearance"]]);
+
+  write("spec.json", JSON.stringify({ checks: [["landmark", 0, [0, 0, 0], [0, 0, 0], 100]] }));
+  const malformed = run(["case.blend", "--python", join(scripts, "check_scene.py"), "--", "spec.json"]);
+  assert.equal(malformed.status, 1);
+  assert.match(malformed.stdout + malformed.stderr, /nonempty object name/);
+
+  write("spec.json", JSON.stringify({
+    frames: [1, 2], checks: [["bounds", "Carriage", "min", "x", -5, 0.001]],
+  }));
+  const hidden = run(["case.blend", "--python-expr",
+    "import bpy; bpy.context.scene.frame_set(1); bpy.data.objects['Carriage'].hide_viewport = True",
+    "--python", join(scripts, "check_scene.py"), "--", "spec.json"]);
+  assert.equal(hidden.status, 1);
+  assert.match(hidden.stdout + hidden.stderr, /Carriage.*hidden/);
+
+  write("fail.py", "raise ValueError('abort live edits')\n");
+  const failed = run(live, "make.py\nfail.py\nadd motion.py\n");
+  assert.equal(failed.status, 1);
+  assert.match(failed.stdout + failed.stderr, /abort live edits/);
+  assert.doesNotMatch(failed.stdout, /APPLIED .*add motion/);
+});

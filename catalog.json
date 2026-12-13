@@ -89,6 +89,11 @@
       "title": "Test flows and prepare visuals",
       "skills": [
         {
+          "name": "blender",
+          "summary": "Build, revise and render 3D scenes in Blender. Check fit, clearances and motion in saved files using stock Python or iterate live with Baku.",
+          "featured": false
+        },
+        {
           "name": "flow-walk",
           "summary": "For a new or reshaped user flow, hand one user goal to a fresh tester before code review, and sort its report on friction, copy weight and hierarchy.",
           "featured": false

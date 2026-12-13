@@ -35,6 +35,16 @@ Requires authenticated GitHub CLI and Node.js.
 
 [Read the skill](../skills/babysit-pr/SKILL.md).
 
+## blender
+
+```sh
+npx skills add nick-neely/agent-skills --global --skill blender
+```
+
+Requires a local Blender CLI with bpy. Optional Baku CLI (ba) for live JavaScript edits. Persistent Python needs an interactive process or an ordered script list.
+
+[Read the skill](../skills/blender/SKILL.md).
+
 ## code-review
 
 ```sh
