@@ -80,6 +80,7 @@ for a verified local change. Project review rules still apply.
 
 ### Test flows and prepare visuals
 
+- [`blender`](skills/blender/) ([Install](docs/install.md#blender)) - Build, revise and render 3D scenes in Blender. Check fit, clearances and motion in saved files using stock Python or iterate live with Baku.
 - [`flow-walk`](skills/flow-walk/) ([Install](docs/install.md#flow-walk)) - For a new or reshaped user flow, hand one user goal to a fresh tester before code review, and sort its report on friction, copy weight and hierarchy.
 - [`uat`](skills/uat/) ([Install](docs/install.md#uat)) - Test acceptance criteria and explore user workflows with agent-browser, retaining reproducible findings and responsive checks.
 - [`ui-evidence`](skills/ui-evidence/) ([Install](docs/install.md#ui-evidence)) - Capture, prepare, annotate, compare, and publish UI screenshots and video into a pull request or issue.
