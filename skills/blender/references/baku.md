@@ -1,8 +1,8 @@
 # Live edits with Baku
 
-Check `ba --version`. Baku runs its own Blender engine with no Python. A Python driver expression evaluates to 0 there, and `scene.validate` reports it as `invalid_driver` with `python_blocked`. Check the session version against the delivery target before investing in edits. Use stock Python when compatibility or a Python driver requires it.
+Check `ba --version`. Baku runs its own Blender engine with no Python. A Python driver expression evaluates to 0 there, and `scene.validate` reports it as `invalid_driver` with `python_blocked`. Check the session version against the delivery target before investing in edits. Use stock Python when compatibility or a Python driver requires it. Baku 0.6 and earlier lack the commands below.
 
-`ba describe <command>` gives a command's parameters, defaults and result fields, and `--full` adds every example. `ba guide` covers specialized work such as fluids, hair, sculpting and film editing.
+Each command runs as `ba <command>` in the shell or `await ba.<command>({...})` in a script. Look up parameters and result fields with `ba describe <command>`. `ba guide` is Baku's full workflow reference, including fluids, sculpting and film editing.
 
 ## Start an isolated session
 
@@ -18,11 +18,11 @@ ba scene.inspect
 
 For a new scene use `ba session.reset` in place of opening the working copy. Open the starting file once. Resolve objects from the current scene in each JavaScript program. Local variables and old object handles cannot reliably cross calls, resets or removals.
 
-`session.info` reports `gpu.enabled`. Without a GPU, preview with Cycles on the CPU. The `workbench`, `wireframe` and EEVEE preview presets need a working GPU backend.
+`session.info` reports `gpu.enabled`. The `workbench`, `wireframe` and EEVEE preview presets need a working GPU backend, and a new scene starts on EEVEE. Without a GPU, set `C.scene.render.engine = "CYCLES"` before a contact sheet, since its default tiles follow the scene engine, and render previews with Cycles on the CPU.
 
 ## One round per script
 
-The live scene persists between calls. Make each edit one `ba script` call. `--post` saves a new .blend copy, renders a preview and appends a log record after the edit succeeds, all in the same call. Relative post paths resolve under `--root`. Use fresh names each round, because an existing output is refused.
+The live scene persists between calls. Make each edit one `ba script` call. `--post` saves a new .blend copy, renders a preview and appends a log record after the edit succeeds, all in the same call. Relative `save` and `preview` paths resolve beside the open .blend, and `log` under `--root`. Keep the working copy in the root, or pass absolute paths. Use fresh names each round, because an existing output is refused.
 
 ```js
 // 02-adjust.js
@@ -39,23 +39,23 @@ ba script --root "$PWD" --module_paths "$PWD" 02-adjust.js --post '{
   "log": {"path": "rounds.jsonl", "entry": {"round": 2, "change": "Base x to 0.25"}}}'
 ```
 
-Check the returned result and inspect the preview you rely on. A failed program rolls the scene back, along with files written through `fs` and `image.save`. If a post step fails, the edit and completed steps stand and `post.error` names the failed step. Save a checkpoint before risky edits. Restore the last verified save if needed. Retain edits in order when the workflow requires replay.
+Check the returned result and inspect the preview you rely on. A failed program rolls the scene back, along with files written through `fs` and `image.save`. If a post step fails, the edit and completed steps stand and `post.error` names the failed step. Before a risky edit, save a named checkpoint with `snapshot.save` and return to it with `snapshot.restore`. Retain edits in order when the workflow requires replay.
 
 To try a change without keeping it, add `--rollback`. The program runs, returns its measurements, and the scene is restored even on success. It allows in-memory edits and read-only checks such as `scene.overlaps`, `scene.validate` and `camera.project`. Renders, saves and `spatial` commands are refused.
 
 ## Measure and review
 
-These checks use exact triangle tests on evaluated meshes. Prefer them to sampled distances when a Baku session is open. Read sign conventions and units from `ba describe`.
+These read evaluated meshes. Clearance, sections and signed distances are exact triangle tests. Support and light targets cast ray grids, and lint samples clipping depth. Read sign conventions and units from `ba describe`.
 
 | Question | Command |
 | --- | --- |
-| Do two parts touch, float or cross? | `ba.spatial.clearance({a, b})` gives `state` (`INTERSECTING`, `CONTACT`, `NEAR_GAP` or `DISJOINT`) and `gap_mm` |
-| What does a wall, opening or pipe look like in section? | `ba.spatial.section({object, axis, value})` or a tilted `plane` gives loops with holes, area and perimeter |
-| Is a point inside a closed part? | `ba.bulk.mesh_distance({object, positions})` gives signed distances, negative inside |
+| Do two parts touch, float or cross? | `spatial.clearance` with `{a, b}` gives `state` (`INTERSECTING`, `CONTACT`, `NEAR_GAP` or `DISJOINT`) and `gap_mm` |
+| What does a wall, opening or pipe look like in section? | `spatial.section` with `{object, axis, value}` or a tilted `plane` gives loops with holes, area and perimeter |
+| Is a point inside a closed part? | `bulk.mesh_distance` with `{object, positions}` in a script gives signed distances, negative inside |
 | Does a subject rest on its support? Does a light reach it? | `scene.validate` with `targets: [{subject, support}, {subject, light}]` |
-| What clips, is buried or has bad UVs across a shot? | `ba lint --frames 1:48 --step 2`, adding `--near-gap-mm 5` for hovering props |
+| What clips, is buried or has bad UVs across a shot? | `scene.lint`, or `ba lint --frames 1:48 --step 2` in the shell, adding `--near-gap-mm 5` for hovering props |
 | How does it read from several angles? | `render.contact_sheet` with `views: [{label, location, target}]`, without adding cameras |
-| What will it cost in real time? | `ba.export.glb({path, objects})` gives exported triangles, vertices, degenerate triangles and non-manifold edges |
+| What will it cost in real time? | `export.glb` with `{path, objects}` gives exported triangles, vertices, degenerate triangles and non-manifold edges |
 
 For a revision, run `ba lint --save-baseline before.json` before editing. Afterward run `ba lint --baseline before.json` on the same frames. It lists only new or worse findings. Lint findings are advisory. Confirm intent before reshaping, because a weld or mirror may be deliberate. Bake simulations before a frame sweep.
 
