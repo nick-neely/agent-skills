@@ -1,6 +1,6 @@
 # Live edits with Baku
 
-Check `ba --version`. Baku runs its own Blender engine with no Python. A Python driver expression evaluates to 0 there, and `scene.validate` reports it as `invalid_driver` with `python_blocked`. Check the session version against the delivery target before investing in edits. Use stock Python when compatibility or a Python driver requires it. These instructions require Baku 0.7 or later.
+Check `ba --version`. These instructions require Baku 0.7 or later. Baku runs its own Blender engine with no Python. Simple driver expressions still evaluate, but a Python driver expression evaluates to 0, and `scene.validate` reports it as `invalid_driver` with `python_blocked`. Check the session version against the delivery target before investing in edits. Use stock Python when compatibility or a Python driver requires it.
 
 Each command runs as `ba <command>` in the shell or `await ba.<command>({...})` in a script. Look up parameters and result fields with `ba describe <command>`. `ba guide` is Baku's full workflow reference, including fluids, sculpting and film editing.
 
@@ -53,7 +53,7 @@ These read evaluated meshes. Clearance, sections and signed distances are exact 
 | What does a wall, opening or pipe look like in section? | `spatial.section` with `{object, axis, value}` or a tilted `plane` gives loops with holes, area and perimeter |
 | Is a point inside a closed part? | `bulk.mesh_distance` with `{object, positions}` in a script gives signed distances, negative inside |
 | Does a subject rest on its support? Does a light reach it? | `scene.validate` with `targets: [{subject, support}, {subject, light}]` |
-| What clips, is buried or has bad UVs across a shot? | `scene.lint`, or `ba lint --frames 1:48 --step 2` in the shell, adding `--near-gap-mm 5` for hovering props |
+| What clips, is buried or has bad UVs across a shot? | `scene.lint`, or `ba lint --frames 1:48 --step 2` in the shell. Add `--include-static` for parts that do not move and `--near-gap-mm 5` for hovering props |
 | How does it read from several angles? | `render.contact_sheet` with `views: [{label, location, target}]`, without adding cameras |
 | What will it cost in real time? | `export.glb` with `{path, objects}` gives exported triangles, vertices, degenerate triangles and non-manifold edges |
 
@@ -85,7 +85,7 @@ try {
 }
 ```
 
-This example renders inside the script because `finally` restores the thread settings before `--post` would run. Run `ba script --root "$PWD" --module_paths "$PWD" - < light.js` and check for `["FIXED", 3, 15]`. Inspect the image, change the energy to 50 and the filename to `light-02.png`, then rerun without reopening the scene. Compare the previews. Each pass restores the thread settings and leaves the light edited.
+This example renders inside the script because `finally` restores the thread settings before `--post` would run. Run `ba script --root "$PWD" --module_paths "$PWD" light.js` and check for `["FIXED", 3, 15]`. Inspect the image, change the energy to 50 and the filename to `light-02.png`, then rerun without reopening the scene. Compare the previews. Each pass restores the thread settings and leaves the light edited.
 
 ## Finish
 

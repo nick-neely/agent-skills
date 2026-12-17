@@ -18,7 +18,7 @@ For a reference match, fix the camera projection, framing and scale before fitti
 
 Honor the requested runtime and prefer an existing project workflow that meets the target. Check `blender --version` for stock Blender. The examples use a POSIX shell. Substitute the executable path if needed.
 
-- **Baku CLI** is a good first choice for rapid visual exploration when its bundled Blender version fits, JavaScript can drive the edits and the scene needs no Python drivers. If the project already has Baku scripts, try them on a working copy before translating them. For a new design, try one small edit and preview in the same session before committing to a longer loop. Read [Baku](references/baku.md) for isolation, checkpoints and recovery.
+- **Baku CLI** is a good first choice for rapid visual exploration when its bundled Blender version fits, JavaScript can drive the edits and the scene needs no Python drivers. If the project already has Baku scripts, try them on a working copy before translating them. For a new design, try one small edit and preview in the same session before committing to a longer loop. Read [Baku](references/baku.md) for isolated sessions, edit rounds, probes and exact checks.
 - **Persistent Blender Python** keeps the same live feedback loop when you need native bpy or a specific Blender version. Favor it when successive edits would repeat expensive setup. Read [persistent Python](references/persistent.md) for a private process and replay.
 - **Fresh Blender Python** is the default for complete builds, repeatable batches and isolated revisions when loading and rebuilding are cheap.
 
