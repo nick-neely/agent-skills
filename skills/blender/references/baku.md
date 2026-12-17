@@ -41,7 +41,7 @@ ba script --root "$PWD" --module_paths "$PWD" 02-adjust.js --post '{
 
 Check the returned result and inspect the preview you rely on. A failed program rolls the scene back, along with files written through `fs` and `image.save`. If a post step fails, the edit and completed steps stand and `post.error` names the failed step. Before a risky edit, save a named checkpoint with `snapshot.save` and return to it with `snapshot.restore`. Retain edits in order when the workflow requires replay.
 
-To try a change without keeping it, add `--rollback`. The program runs, returns its measurements, and the scene is restored even on success. It allows in-memory edits and read-only checks such as `scene.overlaps`, `scene.validate` and `camera.project`. Renders, saves and `spatial` commands are refused.
+To try a change without keeping it, pass `--rollback` in place of `--post`. The program runs, returns its measurements, and the scene is restored even on success. It allows in-memory edits and read-only checks such as `scene.overlaps`, `scene.validate` and `camera.project`. Renders, saves and `spatial` commands are refused.
 
 ## Measure and review
 
@@ -53,9 +53,9 @@ These read evaluated meshes. Clearance, sections and signed distances are exact 
 | What does a wall, opening or pipe look like in section? | `spatial.section` with `{object, axis, value}` or a tilted `plane` gives loops with holes, area and perimeter |
 | Is a point inside a closed part? | `bulk.mesh_distance` with `{object, positions}` in a script gives signed distances, negative inside |
 | Does a subject rest on its support? Does a light reach it? | `scene.validate` with `targets: [{subject, support}, {subject, light}]` |
-| What clips, is buried or has bad UVs across a shot? | `scene.lint`, or `ba lint --frames 1:48 --step 2` in the shell. Add `--include-static` for parts that do not move and `--near-gap-mm 5` for hovering props |
+| What clips, is buried or has bad UVs across a shot? | `scene.lint`, or `ba lint --frames 1:48 --step 2` in the shell. Add `--include-static` to include stationary pairs and parent attachments, and `--near-gap-mm 5` for hovering props |
 | How does it read from several angles? | `render.contact_sheet` with `views: [{label, location, target}]`, without adding cameras |
-| What will it cost in real time? | `export.glb` with `{path, objects}` gives exported triangles, vertices, degenerate triangles and non-manifold edges |
+| What will it cost in real time? | `export.glb` with `{path, objects}` writes the file, replacing one at that path, and gives exported triangles, vertices, degenerate triangles and non-manifold edges. For stats alone, export to a fresh scratch path |
 
 For a revision, run `ba lint --save-baseline before.json` before editing. Afterward run `ba lint --baseline before.json` on the same frames. It lists only new or worse findings. Lint findings are advisory. Confirm intent before reshaping, because a weld or mirror may be deliberate. Bake simulations before a frame sweep.
 
