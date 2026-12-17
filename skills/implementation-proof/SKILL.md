@@ -51,9 +51,9 @@ Done: the entries are stated and nothing is open.
 
 Call the Skill tool with "tdd" where the change has behavior to test, handing it the seams from step 1 as settled. Write each test before the code it covers; report any code written before its test.
 
-Run typechecking and the narrower checks regularly, and the required checks once the behavior is implemented.
+Run typechecking and the narrower checks regularly, and the required checks once the behavior is implemented. Then apply the keep rule in the `tdd` skill to every test this change added or edited, and note each test you removed and what it proved.
 
-Done: the behavior is implemented and the required checks pass.
+Done: the behavior is implemented, the tests left clear the keep rule, and the required checks pass.
 
 ## 3. Check it running
 
@@ -81,10 +81,10 @@ If any condition fails, continue with full review. If eligible, correct stale co
 
 If either review skill below is missing, stop and name it. Call the Skill tool with "comment-audit" in apply mode on the current change. Then call "code-review", passing the ticket and comparing against the caller's commit, with uncommitted work included.
 
-A round is one review and the fixes it prompts. Fix each substantive finding, and report one you cannot fix within the ticket. When a fix changes what a runtime check covered or what a user or an API caller sees or does, check it at runtime before the next review, by the skill's own recheck rule where one ran, otherwise by the row of step 1's table that fits the fix. Then call "code-review" again on the whole change, passing every substantive finding from earlier rounds, until a round finds nothing substantive. Follow the project's review rules for how many rounds a change needs and when review stops; without them, stop after three reviews. When the reviews run out, report every substantive finding still open, and any fix the last round made, as unreviewed, rather than settling either yourself. Run the required checks on the final code.
+A round is one review and the fixes it prompts. A request to add a test is substantive only when it names a realistic regression that the existing checks miss; otherwise it is a nit. Prove each fix, and keep a test for it only when it clears the keep rule. Fix each substantive finding, and report one you cannot fix within the ticket. When a fix changes what a runtime check covered or what a user or an API caller sees or does, check it at runtime before the next review, by the skill's own recheck rule where one ran, otherwise by the row of step 1's table that fits the fix. Then call "code-review" again on the whole change, passing every substantive finding from earlier rounds, until a round finds nothing substantive. Follow the project's review rules for how many rounds a change needs and when review stops; without them, stop after three reviews. When the reviews run out, report every substantive finding still open, and any fix the last round made, as unreviewed, rather than settling either yourself. Run the required checks on the final code.
 
 Done: a review round found nothing substantive, or the reviews ran out with what is open or unreviewed reported, and the required checks pass on the final code.
 
 ## 5. Report
 
-Give the caller each **Proves** line with the evidence you observed for it, or "unproven" with the reason. Then give one line per step naming each skill this method called, or what was done in its place and why; each runtime check's result; each review round's outcome; the required checks with their results; and any finding left outside the ticket.
+Give the caller each **Proves** line with the evidence you observed for it, or "unproven" with the reason. Then give one line per step naming each skill this method called, or what was done in its place and why; each runtime check's result; each review round's outcome; the tests kept and the proof not kept; the required checks with their results; and any finding left outside the ticket.

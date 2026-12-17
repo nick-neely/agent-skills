@@ -106,6 +106,7 @@ Fold repeats of one check into one row, and leave out routine steps such as form
 After the table, add a line only when it applies:
 
 - `Guards shown failing:` the new tests that were seen to fail before they passed, and on which commit.
+- `Tests kept: none` when the change adds no permanent test because none cleared the repository's testing bar; the rows above carry the proof.
 - `Not verified:` each behavior left unproven and each check that could not run, with what blocked it.
 
 ## Decisions

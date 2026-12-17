@@ -81,6 +81,12 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
   it makes an existing use clearer or fixes a concrete failure. Omit
   preferences without a demonstrated benefit and issues tooling enforces.
   Label judgement calls as such. Keep the report under 400 words.
+- Review the tests the change adds or edits as code. Flag redundant,
+  tautological or implementation-coupled tests, and tests that guard nothing
+  types, lint or the existing suite would miss, naming the fix: delete, trim or
+  fold. Do not ask for tests of rare edge cases, UI polish or nits; ask for a
+  test only when you name the realistic regression and why existing checks
+  miss it.
 
 **Spec sub-agent prompt** should include:
 

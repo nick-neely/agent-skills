@@ -4,7 +4,7 @@ Use one watcher per PR, owned by the task making the changes. A delegated review
 
 ## T3 Code
 
-When `watch_pull_request` is available, use it instead of the script. Handle actionable events, register the watch, then end the turn so T3 can wake the task. A wake is an event, not evidence that the PR is ready.
+When `watch_pull_request` is available, use it instead of the script. Handle actionable events, register the watch, then end the turn so T3 can wake the task. A wake is an event, not evidence that the PR is ready. When a wake needs no action, end the turn without a message; never post that you are still waiting.
 
 Call `unwatch_pull_request` before a final handoff or a question that needs the user. A watched task can remain outside the user's inbox. Merge or close ends the watch automatically.
 
