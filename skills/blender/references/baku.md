@@ -1,6 +1,6 @@
 # Live edits with Baku
 
-Check `ba --version`. Baku runs its own Blender engine with no Python. A Python driver expression evaluates to 0 there, and `scene.validate` reports it as `invalid_driver` with `python_blocked`. Check the session version against the delivery target before investing in edits. Use stock Python when compatibility or a Python driver requires it. Baku 0.6 and earlier lack the commands below.
+Check `ba --version`. Baku runs its own Blender engine with no Python. A Python driver expression evaluates to 0 there, and `scene.validate` reports it as `invalid_driver` with `python_blocked`. Check the session version against the delivery target before investing in edits. Use stock Python when compatibility or a Python driver requires it. These instructions require Baku 0.7 or later.
 
 Each command runs as `ba <command>` in the shell or `await ba.<command>({...})` in a script. Look up parameters and result fields with `ba describe <command>`. `ba guide` is Baku's full workflow reference, including fluids, sculpting and film editing.
 
@@ -18,11 +18,11 @@ ba scene.inspect
 
 For a new scene use `ba session.reset` in place of opening the working copy. Open the starting file once. Resolve objects from the current scene in each JavaScript program. Local variables and old object handles cannot reliably cross calls, resets or removals.
 
-`session.info` reports `gpu.enabled`. The `workbench`, `wireframe` and EEVEE preview presets need a working GPU backend, and a new scene starts on EEVEE. Without a GPU, set `C.scene.render.engine = "CYCLES"` before a contact sheet, since its default tiles follow the scene engine, and render previews with Cycles on the CPU.
+`session.info` reports `gpu.enabled`. The `workbench`, `wireframe` and EEVEE preview presets need a working GPU backend, and a new scene starts on EEVEE. Without a GPU, render previews with Cycles on the CPU. A contact sheet's default tiles follow the scene engine, so switch it to `CYCLES` for the sheet and restore it before the next save.
 
 ## One round per script
 
-The live scene persists between calls. Make each edit one `ba script` call. `--post` saves a new .blend copy, renders a preview and appends a log record after the edit succeeds, all in the same call. Relative `save` and `preview` paths resolve beside the open .blend, and `log` under `--root`. Keep the working copy in the root, or pass absolute paths. Use fresh names each round, because an existing output is refused.
+The live scene persists between calls. Make each edit one `ba script` call. `--post` saves a new .blend copy, renders a preview and appends a log record after the edit succeeds, all in the same call. Prefix `save` and `preview` paths with `//` to write beside the open .blend, or pass absolute paths when no file is open. A relative `log` path resolves under `--root`. Use fresh names each round, because an existing output is refused.
 
 ```js
 // 02-adjust.js
@@ -33,8 +33,8 @@ return base.location.x;
 
 ```sh
 ba script --root "$PWD" --module_paths "$PWD" 02-adjust.js --post '{
-  "save": "revision-02.blend",
-  "preview": {"path": "review-02.png", "engine": "CYCLES", "device": "CPU",
+  "save": "//revision-02.blend",
+  "preview": {"path": "//review-02.png", "engine": "CYCLES", "device": "CPU",
               "samples": 4, "width": 640, "height": 480},
   "log": {"path": "rounds.jsonl", "entry": {"round": 2, "change": "Base x to 0.25"}}}'
 ```
@@ -45,7 +45,7 @@ To try a change without keeping it, add `--rollback`. The program runs, returns 
 
 ## Measure and review
 
-These read evaluated meshes. Clearance, sections and signed distances are exact triangle tests. Support and light targets cast ray grids, and lint samples clipping depth. Read sign conventions and units from `ba describe`.
+These read evaluated meshes. Clearance, sections and signed distances are exact triangle tests. Support and light targets cast ray grids, and lint samples clipping depth. Read units and result fields from `ba describe`.
 
 | Question | Command |
 | --- | --- |
@@ -85,7 +85,7 @@ try {
 }
 ```
 
-Run `ba script --root "$PWD" --module_paths "$PWD" - < light.js` and check for `["FIXED", 3, 15]`. Inspect the image, change the energy to 50 and the filename to `light-02.png`, then rerun without reopening the scene. Compare the previews. Each pass restores the thread settings and leaves the light edited.
+This example renders inside the script because `finally` restores the thread settings before `--post` would run. Run `ba script --root "$PWD" --module_paths "$PWD" - < light.js` and check for `["FIXED", 3, 15]`. Inspect the image, change the energy to 50 and the filename to `light-02.png`, then rerun without reopening the scene. Compare the previews. Each pass restores the thread settings and leaves the light edited.
 
 ## Finish
 
