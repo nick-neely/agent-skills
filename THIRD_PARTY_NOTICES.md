@@ -18,11 +18,18 @@ instructions from [t3dotgg/tstack](https://github.com/t3dotgg/tstack), MIT licen
 at commit `7de017b3fc9d50c03cf3ecb98fb71e0ca65a78bd`. Each directory includes the
 upstream license.
 
-Reviewed upstream changes through `11e37a74d0a6868c121cd0910ab2b3bd9873b92a`.
+Reviewed upstream changes through `b4260d887cf22bd26617cdf86847138577d46414`.
 `full-stop` incorporates the closing "Full stop." invocation fix from
-`92e38e2cf677a84a142e8df296861c588542135c`. The two later changes affect only
-`council`, which this collection does not include. The other five adapted
-workflows are unchanged upstream since the original baseline.
+`92e38e2cf677a84a142e8df296861c588542135c` and the WIP-on-pushback rule from
+`1b7c50ecfdd85154180fa0282a75a7f635ea451e`. The separation of fix proof from
+permanent tests in `1a1d7b076a633d31a33b2f3b984b7f9a9351246d` is adapted into
+`babysit-pr`, `full-send`, `sol-loop` and the `file-pr` body format, and its
+keep rule lives in `tdd`. `leaving-pr-comments` adopts the model-name
+attribution fix from `680a65b151827c0844366a1aa03ef419d977dacf`. From the
+simplification in `b4260d8`, `babysit-pr` adopts the silent wake and the
+`BEHIND` check; the shorter upstream workflows are otherwise not adopted,
+because these keep their budgets, ledgers and readiness gate. `council`,
+`catch-up`, `modernize` and `takeover` are not part of this collection.
 
 The adaptations give babysit three routine PR-bot rounds, with evidenced
 high-impact extensions bounded at five total, a persistent finding ledger and
@@ -99,7 +106,8 @@ two reference files are unchanged apart from moving under `references/`. The
 skill takes seams a calling workflow has already settled instead of confirming
 them again, states the seam-placement rule itself in place of a call to the
 upstream `codebase-design` skill, runs the smallest run that includes the test at
-hand each cycle and the affected tests once a slice is green, and names no other skill.
+hand each cycle and the affected tests once a slice is green, adds a rule for
+which tests to keep once the behavior is green, and names no other skill.
 
 `skills/implementation-proof` carries the method that grew out of that adapted
 skill and includes the same MIT license. It states what the work must prove

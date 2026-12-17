@@ -14,7 +14,8 @@ Diff command: <command for base to working tree in scope>
 Untracked files: <intended files to inspect>
 
 Start with the scoped diff. Read surrounding code and callers as needed to verify a finding or understand changed behavior. Find behavior bugs and mismatches with intent.
-Identify unnecessary scope growth. Recommend the smallest robust fix.
+Identify unnecessary scope growth, including code, guards and low-value or redundant tests the intent does not need; name the fix: delete, trim or fold. Recommend the smallest robust fix.
+Do not ask for tests of rare edge cases, UI polish or nits. Ask for a test only when you name the realistic regression and why existing checks miss it.
 blocker = broken intended behavior or a material safety/correctness failure.
 should = a real in-scope bug a plausible caller can encounter.
 nit = optional polish or unrelated expansion.

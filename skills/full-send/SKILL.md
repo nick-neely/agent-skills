@@ -39,8 +39,9 @@ report.
 
 Rules about how to test still apply. Follow rules that name the correct
 command, fixture, or check. This permission only removes the ask-first or
-leave-it-to-the-user step. If a preferred method cannot prove the change,
-use a gated method under this permission.
+leave-it-to-the-user step. It does not override the repository's bar for
+which tests to keep. If a preferred method cannot prove the change, use a
+gated method under this permission.
 
 It covers only the tests needed for this task. It does not add permission
 for the steps under "Asking the user", such as production changes or data
@@ -88,13 +89,16 @@ one appears.
 4. **File the PR** with the `file-pr` skill, for this branch alone. Rebase onto
    the latest default branch first. Say how you proved the change where the description keeps
    evidence, such as its template's verification section; only when it has no
-   such section, add one short line for it. `file-pr` publishes the warranted
-   visual evidence once the PR exists; confirm its publication verification
-   passed. This evidence belongs on the PR even when full-send will merge it.
+   such section, add one short line for it. Name the tests kept, or write
+   `Tests kept: none` when the proof came from checks or tests you removed.
+   `file-pr` publishes the warranted visual evidence once the PR exists;
+   confirm its publication verification passed. This evidence belongs on the
+   PR even when full-send will merge it.
 5. **Babysit the PR** with the `babysit-pr` skill. Fix real findings and CI
-   failures. Get proof for each fix before you push it. If follow-up commits or
-   rebases change the captured UI, refresh the affected PR evidence with
-   `ui-evidence` before applying the final gate.
+   failures. Get proof for each fix before you push it, and keep a test for it
+   only when it clears the keep rule `implementation-proof` applies. If
+   follow-up commits or rebases change the captured UI, refresh the affected
+   PR evidence with `ui-evidence` before applying the final gate.
 6. **Rewrite the description** for the final head, following `file-pr`'s
    rewrite rule; only the body changes. Do it after the last commit and before
    the merge gate, and again whenever the head changes after it.
@@ -117,8 +121,10 @@ reproduction, a screenshot. Use the most direct proof the change allows:
 - Reproduce the original failure, apply the fix, then watch the same
   reproduction pass.
 - Run the checks that the repo's CI runs (typecheck, lint, tests).
-- Add one focused test that fails without the fix, when the behavior has none
-  and the repo has a test setup.
+- A test you saw fail without the fix and pass with it is proof whether or not
+  you keep it. Keep it only when it clears the keep rule `implementation-proof`
+  applies, or the repository's own testing bar; otherwise delete it and record
+  the run as proof.
 - For UI and runtime behavior, use the result of the runtime check
   `implementation-proof` ran; a fresh tester's report from this session
   counts. When no result from this session covers a change, as on a branch
