@@ -39,7 +39,7 @@ ba script --root "$PWD" --module_paths "$PWD" 02-adjust.js --post '{
   "log": {"path": "rounds.jsonl", "entry": {"round": 2, "change": "Base x to 0.25"}}}'
 ```
 
-Check the returned result and inspect the preview you rely on. A failed program rolls the scene back, along with files written through `fs` and `image.save`. If a post step fails, the edit and completed steps stand and `post.error` names the failed step. Before a risky edit, save a named checkpoint with `snapshot.save` and return to it with `snapshot.restore`. Retain edits in order when the workflow requires replay.
+Check the returned result and inspect the preview you rely on. A failed program rolls the scene back, along with files written through `fs` and `image.save`. A file changed outside Baku since its write stays as it is, and a restore can fail; check `error.details.files` for either. If a post step fails, the edit and completed steps stand and `post.error` names the failed step. Before a risky edit, save a named checkpoint with `snapshot.save` and return to it with `snapshot.restore`. Retain edits in order when the workflow requires replay.
 
 To try a change without keeping it, pass `--rollback` in place of `--post`. The program runs, returns its measurements, and the scene is restored even on success. It allows in-memory edits and read-only checks such as `scene.overlaps`, `scene.validate` and `camera.project`. Renders, saves and `spatial` commands are refused.
 
