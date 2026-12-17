@@ -1,7 +1,7 @@
 ---
 name: blender
 description: Build 3D models from a brief or reference, revise .blend scenes, animate mechanisms, render views and inspect geometry in Blender. Use for Blender Python or Baku workflows.
-compatibility: Requires a local Blender CLI with bpy. Optional Baku CLI (ba) 0.7 or later for live JavaScript edits. Persistent Python needs an interactive process or an ordered script list.
+compatibility: Requires a local Blender CLI with bpy. Optional Baku CLI (ba) 0.7.4 or later for live JavaScript edits. Persistent Python needs an interactive process or an ordered script list.
 ---
 
 # Blender

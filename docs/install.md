@@ -41,7 +41,7 @@ Requires authenticated GitHub CLI and Node.js.
 npx skills add nick-neely/agent-skills --global --skill blender
 ```
 
-Requires a local Blender CLI with bpy. Optional Baku CLI (ba) 0.7 or later for live JavaScript edits. Persistent Python needs an interactive process or an ordered script list.
+Requires a local Blender CLI with bpy. Optional Baku CLI (ba) 0.7.4 or later for live JavaScript edits. Persistent Python needs an interactive process or an ordered script list.
 
 [Read the skill](../skills/blender/SKILL.md).
 

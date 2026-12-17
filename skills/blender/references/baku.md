@@ -1,6 +1,6 @@
 # Live edits with Baku
 
-Check `ba --version`. These instructions require Baku 0.7 or later. Baku runs its own Blender engine with no Python. Simple driver expressions still evaluate, but a Python driver expression evaluates to 0, and `scene.validate` reports it as `invalid_driver` with `python_blocked`. Check the session version against the delivery target before investing in edits. Use stock Python when compatibility or a Python driver requires it.
+Check `ba --version`. These instructions require Baku 0.7.4 or later. Baku runs its own Blender engine with no Python. Simple driver expressions still evaluate, but a Python driver expression evaluates to 0, and `scene.validate` reports it as `invalid_driver` with `python_blocked`. Check the session version against the delivery target before investing in edits. Use stock Python when compatibility or a Python driver requires it.
 
 Each command runs as `ba <command>` in the shell or `await ba.<command>({...})` in a script. Look up parameters and result fields with `ba describe <command>`. `ba guide` is Baku's full workflow reference, including fluids, sculpting and film editing.
 
@@ -22,7 +22,7 @@ For a new scene use `ba session.reset` in place of opening the working copy. Ope
 
 ## One round per script
 
-The live scene persists between calls. Make each edit one `ba script` call. `--post` saves a new .blend copy, renders a preview and appends a log record after the edit succeeds, all in the same call. Prefix `save` and `preview` paths with `//` to write beside the open .blend, or pass absolute paths when no file is open. A relative `log` path resolves under `--root`. Use fresh names each round, because an existing output is refused.
+The live scene persists between calls. Make each edit one `ba script` call. `--post` saves a new .blend copy, renders a preview and appends a log record after the edit succeeds, all in the same call. Prefix `save` and `preview` paths with `//` to write beside the open .blend, or pass absolute paths when no file is open. A relative `log` path resolves under `--root`. The preview renders the active camera; without one, give it a `view` with `location` and `target`. Use fresh names each round, because an existing output is refused.
 
 ```js
 // 02-adjust.js
