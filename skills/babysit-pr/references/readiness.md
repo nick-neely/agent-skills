@@ -8,4 +8,4 @@ Fetch the actual base before handoff and read the PR's merge state: `watch_pull_
 
 If overlapping work makes the PR obsolete, stop monitoring and explain the overlap. Ask before closing it unless closure is already authorized.
 
-Merge only with explicit authorization. Immediately before merging, fetch again and re-read the live head, base, required checks, human approvals and mergeability. If the head or relevant base changed, repeat the affected gate. Use the allowed merge method or queue and honor branch protection. Never use an administrative bypass. Verify the merged state and merge commit; a queued merge is still pending.
+Merge only with explicit authorization. Immediately before merging, fetch again and re-read the live head, base, required checks, human approvals, draft state, title and mergeability. A draft or a title starting with `WIP:` blocks the merge; report it instead. If the head or relevant base changed, repeat the affected gate. Use the allowed merge method or queue and honor branch protection. Never use an administrative bypass. Verify the merged state and merge commit; a queued merge is still pending.

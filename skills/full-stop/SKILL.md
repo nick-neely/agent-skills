@@ -50,9 +50,9 @@ diff, mark the PR WIP before you investigate, edit code or reply:
 
 Report each change between WIP and ready. Keep the draft and prefix while you
 discuss or iterate, and when you hand back with the pushback unresolved. Once
-it is resolved and the new commits are pushed, remove the prefix and mark the
-PR ready (`gh pr ready`) so checks and review bots run on the new head before
-you stop at the gate.
+it is resolved, remove the prefix and mark the PR ready (`gh pr ready`), then
+apply the gate to the current head. When the resolution added commits, push
+them first so checks and review bots run on the new head.
 
 ## Stop at the gate
 

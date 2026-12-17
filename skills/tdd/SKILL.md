@@ -44,7 +44,7 @@ Prefer a seam that already exists, and the highest one that still observes the b
 Red before green proves a slice; it does not earn the test a permanent place. Test-first work leaves scaffolding behind, so once the behavior is green, read every test the change added or edited and keep one only when all of these hold:
 
 - It guards behavior a realistic future change could break, and you can name that change.
-- Types, lint and the tests already in the suite would not catch that break.
+- Types, lint and the other tests in the suite would not catch that break.
 - No other test asserts the same behavior at the same or a higher seam.
 
 The repository's own testing bar, where it states one, overrides this list. Delete the rest, including tests that drove a slice at a lower seam once a test at a higher seam covers the same behavior, and fold tests that differ only in their input into one table-driven test. A test you saw fail and then pass still proves the change after you delete it: report it as proof that was not kept. Never add a test only to answer a nit, a rare edge case, UI polish or a reviewer's general request for coverage.
