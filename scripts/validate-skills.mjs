@@ -713,7 +713,9 @@ for (const name of ROOT_DOCS) {
   if (existsSync(path)) checkNoEmDash(path);
 }
 
-const absolutePattern = /(?:\/home\/[^/\s]+|\/Users\/[^/\s]+|[A-Za-z]:\\Users\\[^\\\s]+)/;
+// A route like https://example.org/home/gallery starts at a web origin.
+// Keep scanning for local paths elsewhere, including in query parameters.
+const absolutePattern = /(?<!https?:\/\/[\w.-]+(?::\d+)?)\/(?:home|Users)\/[^/\s]+|[A-Za-z]:\\Users\\[^\\\s]+/;
 for (const file of existsSync(skillsRoot) ? walk(skillsRoot) : []) {
   if (lstatSync(file).isFile() && absolutePattern.test(readFileSync(file, "utf8"))) {
     fail(`Machine-specific absolute path detected: ${file}`);

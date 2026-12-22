@@ -5,4 +5,4 @@ description: Sample skill that nothing depends on.
 
 # Extra
 
-Fixture content.
+See the [sample gallery](https://example.org/home/gallery).
