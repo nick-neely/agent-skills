@@ -133,6 +133,14 @@ Requires authenticated GitHub CLI and a route to OpenAI's Sol reviewer, as the f
 
 [Read the skill](../skills/full-stop/SKILL.md).
 
+## game-art-direction
+
+```sh
+npx skills add nick-neely/agent-skills --global --skill game-art-direction
+```
+
+[Read the skill](../skills/game-art-direction/SKILL.md).
+
 ## generated-image-assets
 
 ```sh

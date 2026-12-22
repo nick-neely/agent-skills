@@ -68,7 +68,7 @@ grep -Fq 'Skill calls user-invoked skill manual' "$temporary/stderr"
 
 expect_invalid undeclared-skill-call 'Skill names undeclared skill helper'
 
-# Each dependency rule fails on its own when the passing fixture changes in
+# Each rule fails on its own when the passing fixture changes in
 # one place: expect_broken <error> <file> <text> <replacement>.
 broken=0
 expect_broken() {
@@ -86,11 +86,15 @@ expect_broken() {
     fs.writeFileSync(path, text.replace(from, to));
   ' "$fixture/$2" "$3" "$4"
   if node "$repo/scripts/validate-skills.mjs" "$fixture" >/dev/null 2>"$temporary/stderr"; then
-    printf 'Broken dependency fixture unexpectedly passed: %s\n' "$1" >&2
+    printf 'Broken fixture unexpectedly passed: %s\n' "$1" >&2
     exit 1
   fi
   grep -Fq "$1" "$temporary/stderr"
 }
+expect_broken 'Machine-specific absolute path detected' skills/extra/SKILL.md \
+  'gallery).' 'gallery). Save it in /home/example/gallery.'
+expect_broken 'Machine-specific absolute path detected' skills/extra/SKILL.md \
+  'gallery).' 'gallery?file=/home/example/art).'
 helper_description='description: Sample model-invoked skill for a fixture.'
 expect_broken 'Unknown skill dependency missing' skills/pointer/SKILL.md \
   'uses: helper manual' 'uses: helper manual missing'
