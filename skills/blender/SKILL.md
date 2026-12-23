@@ -28,6 +28,8 @@ If an optional runtime is unavailable, use fresh Python when it satisfies the re
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python build.py
 ```
 
+Before rendering animation or many frames, confirm the renderer uses the GPU. `--factory-startup` drops saved device preferences, and Cycles then renders on the CPU without an error. For EEVEE, a software renderer or integrated graphics is just as quiet. Read [GPU rendering](references/gpu.md) for the setup script and checks.
+
 Run only trusted scripts. Disabling embedded auto-execution still permits explicit scripts. If a blocked driver affects the result, identify the dependency. Rerun with `--enable-autoexec` only for a trusted file, otherwise flag the limitation.
 
 ## 3. Build and inspect in context
