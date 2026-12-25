@@ -46,15 +46,23 @@ Before writing code, list each variant with a name and an **axis**: layout, dens
 
 Run it. Flip through every variant yourself in a real browser at the sizes and themes the product ships in, operate every control, and confirm the console is clean. Capture a screenshot of each variant when browser tooling exists.
 
-Present the set with this comparison.
+Open the hand-off with the variant you would ship and the reason, rooted in the product's use, so the user only has to confirm or overrule it. Then present the set with this comparison.
 
 | # | Variant | Axis | When it is the right choice | Its cost |
 | --- | --- | --- | --- | --- |
 | 1 | Quiet | Borders over shadows, minimal motion | A daily-use tool | Least memorable |
 
-Sell each variant in one honest line and name its cost in another. Keep the table free of a favorite. Give a recommendation when the user asks for one, with a reason rooted in the product's use, and say plainly when two variants converged and one was cut. Close with the URL or file path and the keys that flip.
+Sell each variant in one honest line and name its cost in another. Judge both at the sizes the product ships in, and count as a cost anything that moves, wraps, gets cut off or ends up empty there. Say plainly when two variants look the same on some screen, and when two converged and one was cut.
 
-**Done when** every variant is reachable from the picker and behaves correctly, the console is clean, and each row states a real cost.
+Give the user a link that opens for them, not only for you:
+
+- Start the server so it outlives your turn. A background task of your shell ends with it. For example: `setsid nohup npm run dev >/tmp/prototype.log 2>&1 &`.
+- Use an address the user's device can reach. `localhost` works only on this machine.
+- Open that exact link in a new browser session with no cookies. If sign-in, device pairing or a flag stands in the way, add a development-only way past it, or put the steps next to the link.
+
+Close with the link and the keys that flip.
+
+**Done when** the link you send shows every variant in a fresh browser session while the detached server runs, each behaves correctly with a clean console, each row states a real cost, and your pick comes first.
 
 ## 6. Riff or keep
 
