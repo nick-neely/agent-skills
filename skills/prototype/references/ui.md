@@ -56,7 +56,7 @@ Sell each variant in one honest line and name its cost in another. Judge both at
 
 Give the user a link that opens for them, not only for you:
 
-- Start the server so it outlives your turn. A background task of your shell ends with it. For example: `setsid nohup npm run dev >/tmp/prototype.log 2>&1 &`.
+- Start the server so it outlives your turn. A background task of your shell ends with it. For example: `setsid nohup npm run dev >/tmp/prototype.log 2>&1 &`. On a Mac, which has no `setsid`, put `perl -MPOSIX -e 'fork && exit; setsid; exec @ARGV'` in its place.
 - Use an address the user's device can reach. `localhost` works only on this machine.
 - Open that exact link in a new browser session with no cookies. If sign-in, device pairing or a flag stands in the way, let only the prototype's own route skip it, only in development and only while it shows made-up data. Every other route keeps its protection, because the user's network can reach this server. If that split is not possible, keep the check and put the steps to pass it next to the link.
 
