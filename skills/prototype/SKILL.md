@@ -32,7 +32,7 @@ If the question stays ambiguous and the user is away, follow the surrounding cod
 2. **Throwaway and marked.** Put the prototype beside the code it informs, follow the project's own routing and file conventions, and name it so a reader sees it is a prototype. Production code never imports from it.
 3. **No persistence.** State lives in memory. If the question is about persistence, use a scratch store with an obvious throwaway name.
 4. **Fictional data.** Plausible, product-shaped names and numbers, never real customers or secrets.
-5. **The choice belongs to the user.** Present the result, recommend when asked or when the guide says to, and pause for the user to choose or request another round.
+5. **The choice belongs to the user.** Present the result with the option you would pick and why, then pause for the user to confirm it, choose another or request another round.
 
 ## Implementation or handoff
 
