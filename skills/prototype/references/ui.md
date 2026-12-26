@@ -58,7 +58,7 @@ Give the user a link that opens for them, not only for you:
 
 - Start the server so it outlives your turn. A background task of your shell ends with it. For example: `setsid nohup npm run dev >/tmp/prototype.log 2>&1 &`.
 - Use an address the user's device can reach. `localhost` works only on this machine.
-- Open that exact link in a new browser session with no cookies. If sign-in, device pairing or a flag stands in the way, add a development-only way past it, or put the steps next to the link.
+- Open that exact link in a new browser session with no cookies. If sign-in, device pairing or a flag stands in the way, let only the prototype's own route skip it, only in development and only while it shows made-up data. Every other route keeps its protection, because the user's network can reach this server. If that split is not possible, keep the check and put the steps to pass it next to the link.
 
 Close with the link and the keys that flip.
 
